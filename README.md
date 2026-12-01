@@ -7,10 +7,10 @@
 ### Languages
 
 ##### ESP
-Este libro está escrito originalmente en español. Puedes acceder en otros lenguajes usando el traductor de Google, si bien no es perfecto puede ser de utilidad.
+Este libro está escrito originalmente en español. Pronto en otros lenguajes.
 
 ##### EN
-This book is original writen in spanish. You can access it in other languages too using google translator. Even if not perfect may be usefull. [English Translation](https://stringmanolo-github-io.translate.goog/hackingTermux101/?_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=es&_x_tr_pto=wapp#tabla-de-contenidos)  
+This book is original writen in spanish. Soon available in other languages. 
 
 ### Tabla de Contenidos
 
@@ -34,7 +34,7 @@ This book is original writen in spanish. You can access it in other languages to
 * [Capítulo 16: Uso básico de Fedora](#cap%C3%ADtulo-16-uso-b%C3%A1sico-de-fedora)
 * [Capítulo 17: Introducción a Servicios](#cap%C3%ADtulo-17-introducci%C3%B3n-a-servicios)
 * [Capítulo 18: Creando un Servidor](#cap%C3%ADtulo-18-creando-un-servidor)
-* [Capítulo 19: Ngrok y Exponer Servicios](#cap%C3%ADtulo-19-ngrok-y-exponer-servicios)
+* [Capítulo 19: Cloudflared y Exponer Servicios](#cap%C3%ADtulo-19-cloudflared-y-exponer-servicios)
 * [Capítulo 20: Tor, Configuración y Uso](#cap%C3%ADtulo-20-tor-configuraci%C3%B3n-y-uso)
 * [Capítulo 21: Servicios Ocultos](#cap%C3%ADtulo-21-servicios-ocultos)
 * [Capítulo 22: SSH, SCP y SSHD](#cap%C3%ADtulo-22-ssh-scp-y-sshd)
@@ -128,7 +128,13 @@ Bienvenido a la primera edición del libro Termux Hacking 101. Aquí vas a apren
 
 Termux es un emulador de terminal para Android y un entorno de Linux que funciona directamente sin necesidad de rootear el dispositivo o configurarlo. Un sistema base mínimo se instala automáticamente - Y muchos paquetes adicionales están disponibles desde su gestor de paquetes.
 
-Un pequeño inciso antes de comenzar. Este libro es 100% gratuito y se financia a través e donaciones. Si quieres contribuir a la creación de este libro, puedes realizar una tranferencia a la cuenta ```ES59 2080 5029 1630 0011 2266``` indicando como motivo de la transferencia "Libro Termux". Por donaciones de 20$ o más, se ofrece un día de clases particulares por Telegram. Indica tu nombre de Telegram en el asunto de la tranferencia. DONAR ES OPCIONAL, puedes leer el libro aunque no dones. Por qué deberías donar entonces? Si obtengo múltiples donaciones, me animará a seguir escribiendo el libro o a sacar nuevos libros.  
+Un pequeño inciso antes de comenzar. Este libro se financia a través e donaciones. Si quieres contribuir a la creación de este libro, puedes ponerte en contacto directo conmigo por Telegram o correo electrónico.
+https://t.me/StringManolo
+manuelvarelacaldas@gmail.com
+
+> Esta es la primera revision del libro. Pronto estará completo y a la venta en versión digital. Si estás interesado, contáctame.
+
+> **Nota de la revisión (2026/2027):** Cuando se escribió este libro (2022) ngrok era LA herramienta para exponer servicios desde el móvil de forma gratuita. Hoy ngrok ya no es un servicio gratuito ni fiable para este uso y el sustituto es Cloudflared. Por eso el Capítulo 19 y la parte de SSHD del Capítulo 22 se han reescrito con Cloudflared.
   
 **Disfrútalo!**
 
@@ -143,7 +149,7 @@ Para poder utilizar Termux, necesitas un dispositivo Android. Termux soporta ver
 Necesitas un **mínimo** de **300 megas de espacio** en disco. Yo te **recomiendo** como **mínimo 8 gigas disponibles de memoria interna**. 64 Gigas está genial y suele ser mas que suficiente, depende del uso que le des.  
   
 Antes de empezar, algunos programas extra son recomendados, aunque no necesarios.
-* [Hackers Keyboard](https://github.com/klausw/hackerskeyboard/releases/download/1.40.7/hackerskeyboard-v1.40.7.apk)  
+* [Hackers Keyboard](https://github.com/StringManolo/hackerskeyboard/releases/download/1.0.0/hackerskeyboardsm_stable_ver.1.0.1.apk)  
 Este sencillo teclado offline funciona de marabilla en la mayoría de dispositivos. No vende tus datos, ya que no se conecta nunca a internet y te ofrece un teclado como el del PC, aunque no es necesario. Yo no utilizo esta característica en concreto, pero si este es el único teclado que utilizo en Android por seguridad.  
   
 Los que vienen preinstalados suelen vender tus datos aunque los configures para que no lo hagan.
@@ -1884,6 +1890,9 @@ Calendario
 ### clang 
 Compilador de C/C++/Objective C
 
+### cloudflared
+Comparte tus servicios sin abrir puertos mediante túneles de Cloudflare
+
 ### curl
 Cliente de múltiples protolos. Principalmente utilizado por su capacidad como cliente HTTP
 
@@ -2003,9 +2012,6 @@ Versión mejorada de nc, se instala conjuntamente a nmap
 
 ### nginx
 Servidor Web y proxy web muy completo.
-
-### ngrok
-Comparte tus servicios sin abrir puertos
 
 ### nodejs
 Ejecuta código javascript y crea aplicaciones de todo tipo.
@@ -2447,82 +2453,190 @@ En el final del [Capítulo 25: Protocolo HTTP](#cap%C3%ADtulo-25-protocolo-http)
 
 ----
 
-## Capítulo 19: Ngrok y Exponer Servicios
+## Capítulo 19: Cloudflared y Exponer Servicios
 
-#### Qué es Ngrok?
+> **Nota de la revisión 2026:** En la primera versión de este capítulo (2022) se explicaba ngrok, que por aquel entonces era LA herramienta gratuita para este tipo de cosas. Hoy ngrok ya no es un servicio gratuito ni fiable para este uso, y la mejor alternativa es Cloudflared, que es la que se explica a continuación.
 
-Ngrok es una herramienta que permite crear un túnel seguro hacia un servidor local, lo que permite exponer aplicaciones o servicios que se ejecutan en un equipo local a Internet. Básicamente, permite que una aplicación web que se ejecuta en un equipo local sea accesible a través de una URL pública. Esto es muy útil para desarrolladores que necesitan probar sus aplicaciones web en diferentes dispositivos o compartir sus aplicaciones con otros.
+#### Qué es Cloudflared?
 
-Ngrok crea una conexión segura entre su equipo local y la nube, lo que le permite acceder a su servidor local desde cualquier lugar del mundo. También proporciona un panel de control web para administrar su conexión y configurar diferentes opciones, como la autenticación y el registro de solicitudes.
+Cloudflared es el cliente de _Cloudflare Tunnel_, un servicio de Cloudflare que permite crear un túnel seguro desde tu equipo hasta la red de Cloudflare, lo que permite exponer aplicaciones o servicios que se ejecutan en un equipo local a Internet. Básicamente, permite que una aplicación web que se ejecuta en tu móvil sea accesible a través de una URL pública. Esto es muy útil para desarrolladores que necesitan probar sus aplicaciones web en diferentes dispositivos, compartir sus aplicaciones con otros, o incluso para alojar tus propias páginas web y servicios en casa.
 
-Ngrok es fácil de usar y se puede instalar en diferentes sistemas operativos. Además, tiene una versión gratuita y varias opciones de pago con características adicionales, como el uso de subdominios personalizados y la asignación de puertos dedicados.
+Cloudflared crea una conexión *saliente* y cifrada entre tu equipo y Cloudflare. Es el propio móvil el que se conecta hacia fuera, asique no hay que abrir ningún puerto en el router y funciona incluso con datos móviles (CGNAT). Cuando alguien visita tu dirección, la petición llega a Cloudflare y este se la envía a tu móvil por el túnel que ya estaba abierto.
+
+Cloudflared es gratuito, de código abierto y se puede instalar en Termux, en proot-distro y en cualquier Linux. Existen dos formas de utilizarlo y las vamos a ver las dos:  
+- Un *túnel rápido*, que no necesita ni cuenta ni dominio, y te da una URL aleatoria temporal.  
+- Un *túnel permanente*, que necesita una cuenta de Cloudflare (gratis) y un dominio, y te permite utilizar tu propio nombre de dominio.  
 
 #### Qué es un servicio local y cómo se expone?
 
 Un servicio local es un servicio o aplicación que se ejecuta en un equipo local, como una aplicación web, una API o un servidor de base de datos. Estos servicios suelen estar disponibles solo en el equipo donde están instalados y no son accesibles desde otros equipos en la red o desde Internet.  
   
-Los usuarios pueden utilizar Ngrok para exponer estos servicios locales y hacerlos accesibles desde cualquier lugar del mundo a través de una URL pública. Esto es útil para desarrolladores que necesitan probar sus aplicaciones en diferentes dispositivos o compartir sus aplicaciones con otros, ya que les permite acceder a sus servicios locales sin tener que exponerlos a Internet directamente. Además, Ngrok facilita la configuración de conexiones seguras y elimina la necesidad de abrir puertos en el router, lo que lo hace una solución fácil y segura para exponer servicios locales.
+Los usuarios pueden utilizar Cloudflared para exponer estos servicios locales y hacerlos accesibles desde cualquier lugar del mundo a través de una URL pública. Esto es útil para desarrolladores que necesitan probar sus aplicaciones en diferentes dispositivos o compartir sus aplicaciones con otros, ya que les permite acceder a sus servicios locales sin tener que abrir puertos en el router, algo que además es imposible si estás detrás de un CGNAT (que es lo normal en datos móviles). Además, la conexión con Cloudflare va cifrada y los certificados HTTPS son gratuitos y los gestiona Cloudflare por ti.
 
-#### Por que utilizar una versión opensource en lugar de la oficial
+#### Por que utilizar Cloudflared
 
-La seguridad es un factor importante cuando se trata de exponer servicios a través de Internet. Mientras que Ngrok es una herramienta popular y útil para crear túneles seguros y exponer servicios locales, algunos usuarios pueden tener preocupaciones sobre la seguridad de su código cerrado y la privacidad de sus datos.
+La seguridad es un factor importante cuando se trata de exponer servicios a través de Internet. Cloudflared tiene varias ventajas:  
+- Es de código abierto, asique cualquiera puede revisar y auditar el código del cliente que se ejecuta en tu dispositivo, y hay una comunidad grande detrás.  
+- Es gratuito, incluso con tu propio dominio y con HTTPS.  
+- No expone la IP de tu dispositivo. Los visitantes solo ven la de Cloudflare.  
+- Soporta mas protocolos aparte de HTTP, como SSH, RDP o cualquier servicio TCP.  
+  
+Como inconveniente, para utilizar un dominio propio tu dominio tiene que usar los servidores de nombres (DNS) de Cloudflare. Es gratis y solo tienes que cambiar los nameservers (en el [Capítulo 26: Protocolo DNS](#cap%C3%ADtulo-26-protocolo-dns) tienes lo que es cada cosa). Y recuerda que todo el tráfico pasa por Cloudflare, asique ellos pueden ver lo que envías, igual que pasaba con ngrok. No lo uses para enviar nada que no quieras que ellos puedan ver y cumple sus términos de servicio para que no te baneen la cuenta.
 
-Una de las ventajas de utilizar una versión de Ngrok de código abierto (open source) es que cualquier persona puede revisar y auditar el código para detectar posibles vulnerabilidades y problemas de seguridad. Esto significa que hay una mayor transparencia y confianza en el software, ya que los usuarios pueden ver exactamente lo que está sucediendo en el código subyacente.
-
-Además, los desarrolladores de la versión open source de Ngrok pueden responder a las preocupaciones de seguridad de la comunidad y proporcionar soluciones rápidas en caso de que se descubran vulnerabilidades. También hay una comunidad de usuarios activa que puede proporcionar soporte y asistencia en caso de que surjan problemas.
-
-Por otro lado, al ser una versión cerrada de código (closed source), los usuarios no pueden revisar el código y tienen que confiar en que la empresa detrás de Ngrok está tomando las medidas de seguridad necesarias para proteger sus datos y privacidad.
-
-En conclusión, utilizar una versión open source de Ngrok proporciona una mayor transparencia y seguridad, ya que los usuarios pueden revisar el código y confiar en la comunidad de usuarios para solucionar posibles vulnerabilidades y problemas de seguridad.
-
-#### cómo instalar un cliente de ngrok opensource
+#### Cómo instalar cloudflared
 
 1. Abre la aplicación Termux en tu dispositivo Android.
 
-2. Instala las dependencias necesarias ejecutando el siguiente comando:
+2. Comprueba la arquitectura de tu procesador:
 
    ```bash
-   pkg install openssh tmux
+   uname -m
    ```
 
-3. Descarga el cliente de ngrok opensource en tu dispositivo Android ingresando el siguiente comando:
+   Si te dice *aarch64* tu móvil es ARM de 64 bits (lo normal hoy en día). Si dice *armv7l* o *armv8l* es de 32 bits (móviles antiguos). Si dice *x86_64* es un Intel/AMD de 64 bits.
+
+3. Descarga el binario oficial de cloudflared que corresponda con tu arquitectura. Aquí el ejemplo para ARM de 64 bits:
 
    ```bash
-   git clone https://github.com/stringmanolo/ngrok.git
+   curl -L "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64" -o cloudflared
    ```
 
-4. Navega hasta el directorio donde se encuentra el cliente de ngrok ingresando el siguiente comando:
+   Para ARM de 32 bits sustituye *cloudflared-linux-arm64* por *cloudflared-linux-arm*, y para x86_64 por *cloudflared-linux-amd64*.
+
+4. Dale permisos de ejecución y muévelo a la carpeta de comandos para poder utilizarlo desde cualquier sitio:
 
    ```bash
-   cd ngrok
+   chmod 775 cloudflared
+   mv cloudflared $PREFIX/bin/
    ```
 
-5. Configura el cliente de ngrok utilizando el asistente ingresando el siguiente comando:
+5. Comprueba que funciona:
 
    ```bash
-   chmod 775 ngrokWizard.sh
-   ./ngrokWizard.sh
+   cloudflared --version
    ```
 
-   Sigue las instrucciones que se muestran en pantalla para configurar el cliente de ngrok. Esto incluirá generar una clave pública ECDSA, pegar la clave en la página de configuración de ngrok y establecer el puerto de tu servidor.
+Estos binarios están compilados para Linux normal, no para Android. Si al ejecutarlo en Termux te da errores de red como que no puede resolver nombres (suele quejarse de un archivo resolv.conf), lo mas sencillo es instalar y ejecutar todo dentro de una distribución de proot-distro como Debian o Alpine, que ya vimos en el [Capítulo 11: Proot-Distro](#cap%C3%ADtulo-11-proot-distro). Los pasos son los mismos, pero en lugar de `mv cloudflared $PREFIX/bin/` utiliza `mv cloudflared /usr/local/bin/`. En Alpine necesitas instalar curl antes con `apk add curl`. También puedes mirar si tu repositorio de Termux ya trae el paquete con `pkg install cloudflared`, que sería la opción mas cómoda.
 
-6. Una vez que hayas configurado el cliente de ngrok utilizando el asistente, puedes iniciar y detener el cliente utilizando los siguientes comandos:
+#### Túnel rápido (URL temporal)
 
-   ```bash
-   ./ngrokStart.sh
-   ```
+Es la forma mas sencilla, no necesitas cuenta ni dominio. Vamos a crear un servidor web con el comando del [Capítulo 18: Creando un Servidor](#cap%C3%ADtulo-18-creando-un-servidor):
 
-   y
+```bash
+mkdir mywebsite
+cd mywebsite
+echo "<h1>Hola desde mi movil</h1>" > index.html
+python3 -m http.server 8000
+```
 
-   ```bash
-   ./ngrokStop.sh
-   ```
+Deja ese servidor funcionando y abre otra sesión de Termux (desliza desde el borde izquierdo de la pantalla y pulsa NEW SESSION). Ahora le decimos a cloudflared que lo exponga:
 
-   El primer comando iniciará el cliente de ngrok y establecerá una conexión inversa SSH con el servidor, lo que permitirá que el tráfico se reenvíe a través de ngrok. El segundo comando detendrá la conexión SSH y cerrará el cliente de ngrok.
+```bash
+cloudflared tunnel --url http://localhost:8000
+```
 
-   Asegúrate de establecer el puerto correcto cada vez que ejecutes el comando `ngrokStart.sh`.
+Tras unos segundos, entre el texto que sale en la consola aparecerá una URL con este formato:
 
-Ahora puedes usar el cliente de ngrok opensource para exponer tu servidor web a través de ngrok en tu dispositivo Android usando Termux. Recuerda que la URL pública que te proporciona ngrok cambiará cada vez que ejecutes el comando `ngrokStart.sh`, por lo que es posible que debas actualizar la URL que compartes con otros usuarios cada vez que la uses.
+```
+https://palabras-aleatorias-aqui.trycloudflare.com
+```
+
+Ábrela desde otro dispositivo, o desde el navegador de tu móvil, y verás tu web. Para cerrar el túnel pulsa Ctrl + C.  
+  
+Igual que pasaba con la versión gratuita de ngrok, la URL cambia cada vez que ejecutas el comando, por lo que es solo para pruebas rápidas. Los túneles rápidos solo sirven para HTTP/HTTPS. Para otros protocolos como SSH, o para tener una dirección que no cambie, necesitas el túnel permanente.
+
+#### Túnel permanente con tu dominio
+
+Necesitas:  
+- Una cuenta de Cloudflare. Es gratis y no te piden tarjeta.  
+- Un dominio añadido a tu cuenta de Cloudflare (plan Free). Cloudflare te dará dos nameservers con el formato `nombre.ns.cloudflare.com` y tienes que configurarlos en el sitio donde registraste el dominio. Puede tardar desde unos minutos hasta 48 horas, hasta que en el panel de Cloudflare ponga *Active*. En el Capítulo 29: Dominios Gratuitos se explica como conseguir uno sin pagar.  
+  
+Una vez lo tengas, los pasos son:  
+  
+**1. Iniciar sesión:**
+
+```bash
+cloudflared tunnel login
+```
+
+Te mostrará una URL. Ábrela en el navegador de tu móvil, elige tu dominio y autoriza. Cloudflared guardará un certificado en la carpeta `~/.cloudflared/`.
+
+**2. Crear el túnel:**
+
+```bash
+cloudflared tunnel create mi-tunel
+```
+
+El nombre es el que tu quieras. Al terminar te mostrará un identificador (UUID) con este formato: 1a11111a-11a1-1a11-a1a1-aa1aa11a11aa y creará en `~/.cloudflared/` un archivo con ese nombre y extensión .json con las credenciales. *IMPORTANTE*: Ese archivo y ese UUID son privados. Quien los tenga puede ejecutar tu túnel. No los compartas ni los subas a GitHub.
+
+**3. Asociar un nombre de dominio al túnel:**
+
+```bash
+cloudflared tunnel route dns mi-tunel web.tudominio.org
+```
+
+Esto crea en tu dominio un registro DNS de tipo CNAME (de los que hablamos en el [Capítulo 26: Protocolo DNS](#cap%C3%ADtulo-26-protocolo-dns)) llamado web.tudominio.org que apunta al UUID de tu túnel. También puedes hacerlo a mano desde el panel web de Cloudflare, en los registros DNS de tu dominio: añade un registro CNAME, como nombre el subdominio, y como destino `UUID.cfargotunnel.com`, sustituyendo UUID por el de tu túnel. Puedes comprobarlo con `dig web.tudominio.org +short`.
+
+**4. Crear el archivo de configuración:**
+
+```bash
+vi ~/.cloudflared/config.yml
+```
+
+Y escribe dentro (cambia los valores por los tuyos):
+
+```yaml
+tunnel: mi-tunel
+credentials-file: /root/.cloudflared/1a11111a-11a1-1a11-a1a1-aa1aa11a11aa.json
+
+ingress:
+  - hostname: web.tudominio.org
+    service: http://localhost:8000
+  - service: http_status:404
+```
+
+Vamos a explicar que es cada apartado:  
+- *tunnel*: El nombre (o UUID) del túnel que creaste.  
+- *credentials-file*: La ruta al archivo .json de credenciales. Dentro de proot-distro es /root/.cloudflared/, en Termux normal será algo como /data/data/com.termux/files/home/.cloudflared/.  
+- *ingress*: Las reglas de entrada. Cada una dice "las peticiones para este hostname envíalas a este servicio local". Respeta los espacios del archivo, en YAML son importantes y *service* debe estar alineado con *hostname*.  
+- La última regla (`http_status:404`) es obligatoria y se aplica a todo lo que no coincida con ninguna de las anteriores.  
+
+**5. Ejecutar el túnel:**
+
+Con tu servidor web funcionando (por ejemplo el python3 -m http.server 8000 de antes), en otra sesión:
+
+```bash
+cloudflared tunnel run mi-tunel
+```
+
+Ya puedes visitar https://web.tudominio.org desde cualquier sitio. Con HTTPS y todo, sin abrir puertos ni tener IP pública. Mientras el comando siga ejecutándose, el túnel está activo. Si quieres comprobar el estado desde otra sesión:
+
+```bash
+cloudflared tunnel info mi-tunel
+```
+
+Como en Termux no hay systemd, no vas a tener el servicio arrancando solo. Tendrás que arrancar tu servidor y el túnel cada vez que reinicies. Con tmux puedes dejarlos funcionando en segundo plano. Y como ya tienes tu propio servidor, puedes instalar nginx, apache, postgresql, etc. y configurarlo como en cualquier hosting normal.
+
+#### Exponer mas servicios
+
+Puedes añadir tantos servicios como quieras en el apartado *ingress*, cada uno con su propio subdominio:
+
+```yaml
+ingress:
+  - hostname: web.tudominio.org
+    service: http://localhost:8000
+  - hostname: ssh.tudominio.org
+    service: ssh://localhost:8022
+  - hostname: tcp.tudominio.org
+    service: tcp://localhost:8080
+  - service: http_status:404
+```
+
+Recuerda crear el registro DNS (`cloudflared tunnel route dns ...`) de cada subdominio. Puedes utilizar tcp:// para cualquier servicio, pero utilizar el nombre del protocolo (por ejemplo ssh://) permite a Cloudflare ayudarte a securizarlo un poco mas. Los servicios que no sean web (SSH, RDP, etc.) no se pueden abrir directamente desde el navegador. Quien se conecte necesita tener también cloudflared instalado, como vemos en el [Capítulo 22: SSH, SCP y SSHD](#cap%C3%ADtulo-22-ssh-scp-y-sshd).  
+  
+El tráfico UDP no está soportado en el plan gratuito, asique no puedes exponer por ejemplo un servidor DNS (el que hicimos en el capítulo 26) de esta forma. Si necesitas UDP tendrías que encapsularlo sobre TCP con otras herramientas.
+
+*IMPORTANTE*: Exponer un servicio a internet significa que cualquiera en el mundo puede intentar entrar en él. Utiliza contraseñas fuertes o mejor claves SSH, mantén el software actualizado y expón únicamente lo que necesites. Para SSH y RDP puedes activar además *Cloudflare Access* (en el panel de Cloudflare dentro de Zero Trust) que obliga a identificarse antes de dejar pasar a nadie.
 
 [Tabla de Contenidos](#tabla-de-contenidos)
 
@@ -2819,57 +2933,75 @@ __Remplaza la IP 93.184.216.34 por la IP pública de tu router y configura en el
 ###### Para conexión desde fuera de nuestra red (cualquier máquina en cualquier parte, datos móviles o no)
 Si utilzas datos móviles normalmente los proveedores de internet no te dan una IP pública única ni tampoco un router o una forma de abrir puertos, si no que te meten en una red compartida llamada CGNAT. Cuando estás en CGNAT no puedes exponer ningún tipo de servicio a internet. Para exponer nuestro servidor SSH lo que haremos será utilizar un servidor intermedio que encapsule el trafico mediante técnicas de tunelación. __Esta técnica funciona también aunque no uses datos móviles, asique si simplemente quierer ahorrarte abrir puertos, o tienes cualquier otro motivo también te sirve__ 
 
-En el [Capítulo 19: Ngrok y Exponer Servicios](#cap%C3%ADtulo-19-ngrok-y-exponer-servicios) tienes mas información.
+En el [Capítulo 19: Cloudflared y Exponer Servicios](#cap%C3%ADtulo-19-cloudflared-y-exponer-servicios) tienes mas información sobre como funciona. Para esto vamos a utilizar un túnel permanente con tu propio dominio, asique necesitas la cuenta de Cloudflare y el dominio que explicamos allí. Los túneles rápidos (trycloudflare.com) solo sirven para HTTP.  
 
 
-##### Instalar git
-
-Instalamos git para poder clonar el repositorio de un cliente código abierto de Ngrok
-
-```bash
-apk add git
-```
-
-##### Instalar tmux
-
-Instalamos también tmux ya que es una dependencia del cliente codigo abierto de ngrok 
+##### Instalar cloudflared
+Dentro del Alpine (`proot-distro login alpine --isolated`) instalamos curl y descargamos el cliente. Aquí el ejemplo para ARM de 64 bits, si tu móvil es de 32 bits o x86_64 mira el capítulo 19 para elegir el archivo correcto:
 
 ```bash
-apk add tmux
+apk add curl
+curl -L "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64" -o /usr/local/bin/cloudflared
+chmod 775 /usr/local/bin/cloudflared
+cloudflared --version
 ```
 
-##### Instalar ngrok opensource
-```bash
-git clone https://github.com/StringManolo/ngrok;
-cd ngrok;
-chmod 775 ngrokWizard.sh;
-chmod 775 ngrokStart.sh;
-chmod 775 ngrokStop.sh;
-./ngrokWizard.sh;
-
-```
-
-Lee y sigue las indicaciones que se muestran en consola para configurar y ejecutar ngrok.  
-
-Una vez completado el proceso, en la salida de consola te saldrá un url con protocolo tcp acompañado de un puerto, por ejemplo: __tcp://8.tcp.ngrok.io:16459__  
-
-Podremos conectarnos a nuestra máquina al igual que hicimos en local pero ahora desde cualquier lugar/dispositivo;
+##### Crear el túnel
+Igual que en el capítulo 19, inicia sesión (te dará una URL que abres en el navegador del móvil), crea el túnel y asocia el subdominio:
 
 ```bash
-ssh root@8.tcp.ngrok.io -p 16459
+cloudflared tunnel login
+cloudflared tunnel create ssh-tunel
+cloudflared tunnel route dns ssh-tunel ssh.tudominio.org
 ```
 
-Puedes cerrar todo simplemente corriendo el comando __exit__  
+Y crea el archivo `/root/.cloudflared/config.yml` con el puerto de nuestro SSHD (8022), cambiando el UUID por el que te dio el comando create:
 
-Para volver a activar el SSH ngrok y demás no necesitarás repetir todo el proceso, simplemente ingresas al Alpine linux, ejecutas el ssh y el ./ngrokStart.sh, pones el puerto 8022 y listo:
+```yaml
+tunnel: ssh-tunel
+credentials-file: /root/.cloudflared/1a11111a-11a1-1a11-a1a1-aa1aa11a11aa.json
+
+ingress:
+  - hostname: ssh.tudominio.org
+    service: ssh://localhost:8022
+  - service: http_status:404
+```
+
+##### Arrancar el túnel
+Arrancamos el servidor SSHD y el túnel:
+
+```bash
+/usr/sbin/sshd
+cloudflared tunnel run ssh-tunel
+```
+
+##### Conectar desde cualquier lugar
+SSH no sabe hablar directamente con Cloudflare, asique el equipo desde el que te conectes también necesita tener cloudflared instalado (en un PC, otro móvil, etc.). Entonces le dices a ssh que lo utilice como intermediario con la opción ProxyCommand:
+
+```bash
+ssh -o ProxyCommand="cloudflared access ssh --hostname %h" root@ssh.tudominio.org
+```
+
+Fíjate que ya no hace falta indicar el puerto. Si no quieres escribir todo eso cada vez, añade esto al archivo `~/.ssh/config` del equipo desde el que te conectas y ya te bastará con `ssh root@ssh.tudominio.org`:
+
+```
+Host ssh.tudominio.org
+  ProxyCommand cloudflared access ssh --hostname %h
+```
+
+Puedes cerrar la sesión SSH simplemente corriendo el comando __exit__  
+
+Para volver a activar todo no necesitarás repetir el proceso, simplemente ingresas al Alpine linux, ejecutas el sshd y el túnel y listo:
 ```bash
 proot-distro login alpine --isolated
 ```
 
 ```bash
 /usr/sbin/sshd;
-/root/ngrok/ngrokStart.sh;
+cloudflared tunnel run ssh-tunel;
 ```
+
+*IMPORTANTE*: Tu servidor SSH queda accesible desde internet. Si permites entrar como root con contraseña, cualquiera puede intentar adivinarla. Utiliza una contraseña fuerte o, mejor, claves SSH como vimos en este capítulo, y si puedes activa Cloudflare Access para el subdominio.  
 
 ### SCP
 
@@ -4055,6 +4187,497 @@ También puedes usar url o ncat desde otra sesión de la terminal en lugar del n
 
 
 ## Capítulo 26: Protocolo DNS
+
+Domain Name System (DNS) en español Sistema de nombres de dominio es el protocolo que se encarga de traducir los nombres de dominio que escribimos en el navegador (por ejemplo example.com) a las direcciones IP que utilizan los dispositivos para comunicarse entre ellos (por ejemplo 192.0.2.10). _Las máquinas solo entienden de números (IPs) y a las personas se nos da mucho mejor recordar palabras._  
+  
+Es la agenda de contactos de internet. Cuando quieres llamar a tu madre no te sabes su número de memoria, buscas "Mamá" en la agenda y el móvil ya sabe a que número llamar. Con DNS pasa exactamente lo mismo, tu escribes example.com y el sistema busca cual es la IP de ese nombre.  
+  
+En el [Capítulo 25: Protocolo HTTP](#cap%C3%ADtulo-25-protocolo-http) usamos el comando `ncat example.com 80`. Antes de que ncat pudiese abrir el tunel con el servidor, alguien tuvo que decirle cual es la IP de example.com y ese alguien es DNS. Fíjate que DNS y la cabecera *Host* de HTTP trabajan juntos: DNS nos dice *a que IP* tenemos que conectar y la cabecera Host le dice al servidor *que web* de las que tiene alojadas es la que queremos.  
+  
+Para este capítulo vamos a necesitar algunos paquetes. Instálalos con el comando:  
+```bash
+pkg install dnsutils nmap curl python3
+```  
+  
+*dnsutils* trae los comandos dig, host y nslookup. *nmap* ya sabes que trae ncat. *curl* y *python3* ya los hemos utilizado en capítulos anteriores. Todo funciona sin root, tanto en Termux como dentro de una distribución de [proot-distro](#cap%C3%ADtulo-11-proot-distro) (en Debian el paquete de dig se instala con `apt install dnsutils`).  
+
+##### Cómo funciona DNS
+Antes de ver como es una consulta DNS vamos a ver que pasa cuando intentas entrar en www.example.com desde el navegador:  
+  
+1. Tu dispositivo mira si ya conoce la IP de ese nombre (en la caché o en el archivo hosts, mas adelante los vemos).  
+2. Si no la conoce, le pregunta a su _resolver_ (en español resolvedor). Es un servidor DNS que se encarga de buscar la respuesta por nosotros. Normalmente es el de tu operadora, pero puedes usar otros como el de Google (8.8.8.8), el de Cloudflare (1.1.1.1) o el de Quad9 (9.9.9.9).  
+3. Si el resolver tampoco lo sabe, le pregunta a un servidor raíz: "quien se encarga de los dominios .com?". Hay 13 direcciones de servidores raíz (de a.root-servers.net hasta m.root-servers.net) y cada una está repartida en cientos de máquinas por todo el mundo.  
+4. El servidor raíz le responde con los servidores del TLD .com. _TLD (Top Level Domain) significa dominio de nivel superior, son las terminaciones como .com, .org, .es, etc._  
+5. El resolver le pregunta a los servidores de .com: "quien se encarga de example.com?". Estos le responden con los servidores de ese dominio. Se les conoce como _servidores autoritativos_ y son los únicos que tienen la información oficial y actualizada de ese dominio.  
+6. El resolver le pregunta al servidor autoritativo de example.com cual es la IP de www.example.com y este le responde con ella.  
+7. El resolver nos devuelve la respuesta y además la guarda en su caché durante un tiempo para no tener que repetir todo el proceso si alguien vuelve a preguntar.  
+  
+Un nombre de dominio se lee de derecha a izquierda. En www.example.com la parte mas importante es la de la derecha:  
+  
+- *com* es el TLD.  
+- *example* es el dominio.  
+- *www* es un subdominio. Puedes tener todos los subdominios que quieras (blog.example.com, mail.example.com, etc.) y cada uno puede apuntar a una IP distinta.  
+  
+Si quieres ser estricto el nombre completo termina en un punto, www.example.com. (ese punto final representa al servidor raíz). El navegador lo añade automáticamente asique normalmente no lo escribimos, pero en las herramientas como dig lo verás aparecer.  
+  
+Puedes ver todo este recorrido con tus propios ojos usando dig:  
+```bash
+dig +trace example.com
+```  
+Verás como dig va preguntando primero a los servidores raíz, luego a los del .com y por último a los de example.com. Puede que alguna wifi o alguna operadora bloquee estas consultas, si no te funciona prueba con otra red.  
+
+##### Consulta DNS
+DNS por defecto utiliza el protocolo UDP en el puerto 53. Al contrario que HTTP, que es un protocolo de texto que podemos leer y escribir a mano, DNS es un protocolo *binario*. Esto quiere decir que los mensajes no son texto sino bytes y para escribirlos a mano tenemos que escribirlos en hexadecimal. No te asustes, es mas sencillo de lo que parece.  
+  
+Una consulta DNS se compone de una cabecera de 12 bytes seguida de la pregunta. Esta es la consulta que vamos a enviar para preguntar cual es la IP (registro A) de example.com:  
+  
+```
+1234 0100 0001 0000 0000 0000
+07 6578616d706c65 03 636f6d 00
+0001 0001
+```
+  
+Vamos a explicar que es cada apartado. La primera línea es la cabecera y tiene 6 campos de 2 bytes cada uno:  
+- El primer campo es el *ID*. Es un número que elige el cliente y el servidor nos lo devolverá igual en la respuesta. Sirve para saber a que pregunta corresponde cada respuesta, ya que podemos enviar varias a la vez. Hemos elegido 1234 pero puedes poner el que quieras.  
+- El segundo campo son las *flags* (banderas). Son 16 bits y cada uno significa algo distinto. En una consulta normal casi todos están a 0 y solo se activa el bit *RD* (Recursion Desired, en español recursión deseada) que le dice al servidor "si no sabes la respuesta, búscala tu por mi". Por eso el valor es 0100.  
+- El tercer campo es *QDCOUNT*, el número de preguntas que enviamos. Una.  
+- El cuarto campo es *ANCOUNT*, el número de respuestas. En una consulta es 0.  
+- El quinto campo es *NSCOUNT*, el número de registros de autoridad. También es 0.  
+- El sexto campo es *ARCOUNT*, el número de registros adicionales. También es 0.  
+  
+La segunda y tercera línea son la pregunta:  
+- El primer apartado es el _nombre_ que queremos consultar. Los nombres no se escriben como los conocemos sino dividiéndolos en partes (etiquetas). Cada parte va precedida de 1 byte que indica cuantos caracteres tiene, y todo termina con un byte a 00. Así example.com se convierte en: `07` (la siguiente parte mide 7), `6578616d706c65` (las letras de example en hexadecimal), `03` (la siguiente parte mide 3), `636f6d` (las letras de com) y `00` (fin del nombre).  
+    Si te preguntas de donde sale 6578616d706c65, cada letra se escribe con su código ASCII: e=65, x=78, a=61, m=6d, p=70, l=6c, e=65. Puedes comprobarlo con `echo -n example | xxd`.  
+- El segundo apartado es el _tipo_ de registro que queremos. 0001 es el tipo A (la IP de versión 4). Mas abajo vemos los demás.  
+- El tercer apartado es la _clase_. 0001 es IN (Internet). Es la única que vas a usar, las demás casi no se usan.  
+  
+Aquí no hay "dos saltos de linea" para marcar el final como en HTTP. En UDP cada mensaje viaja en un paquete independiente y el servidor ya sabe donde acaba porque tiene la cabecera, que le dice cuantas preguntas vienen, y los nombres, que terminan con 00.  
+
+###### Tipos de registros DNS
+Los registros mas comunes son:  
+  
+- *A* (tipo 1): Devuelve la dirección IP versión 4 del dominio.  
+  
+- *NS* (tipo 2): Indica cuales son los servidores autoritativos del dominio.  
+  
+- *CNAME* (tipo 5): Es un alias. Dice que ese nombre en realidad es otro nombre y hay que preguntar por el otro.  
+  
+- *SOA* (tipo 6): Información administrativa de la zona (servidor principal, correo del administrador, tiempos de actualización...).  
+  
+- *PTR* (tipo 12): Hace lo contrario que A, a partir de una IP devuelve un nombre. Se le conoce como DNS inverso.  
+  
+- *MX* (tipo 15): Indica los servidores de correo del dominio. Es lo que utilizan los demás servidores para saber a donde enviar un email.  
+  
+- *TXT* (tipo 16): Texto libre. Se utiliza para muchas cosas, por ejemplo para demostrar que eres el dueño de un dominio ante servicios externos o para configurar la seguridad del correo.  
+  
+- *AAAA* (tipo 28): Devuelve la dirección IP versión 6 del dominio. Se pronuncia "cuádruple A".  
+  
+- *SRV* (tipo 33): Indica el servidor y el puerto de un servicio concreto.  
+  
+- *CAA* (tipo 257): Indica que autoridades están autorizadas a emitir certificados HTTPS para el dominio.  
+  
+Hay mas, pero con estos tienes de sobra para entender el 99% de lo que te vas a encontrar.  
+
+###### Handcrafting (construcción manual)
+Igual que hicimos con HTTP, vamos a ver primero las herramientas que lo hacen todo automático y luego como construir la petición a mano.  
+  
+La herramienta mas utilizada es *dig*. Con el comando que ya instalamos puedes preguntar por la IP de example.com:  
+```bash
+dig example.com
+```  
+  
+Si solo quieres el resultado sin toda la información extra:  
+```bash
+dig example.com +short
+```  
+  
+Para preguntar por otro tipo de registro lo escribes detrás del nombre:  
+```bash
+dig example.com MX
+dig example.com NS
+dig example.com TXT
+dig example.com AAAA
+```  
+  
+Para el DNS inverso utiliza el argumento -x y una IP. Por ejemplo la IP 8.8.8.8 es la del DNS de Google y debería devolverte dns.google:  
+```bash
+dig -x 8.8.8.8 +short
+```  
+  
+Por defecto dig utiliza el servidor DNS que tengas configurado. Si quieres elegir tu a que servidor preguntar usa @ seguido de la IP del servidor:  
+```bash
+dig @1.1.1.1 example.com +short
+```  
+  
+Esto último es importante en Termux. A diferencia del navegador o de curl, que utilizan el DNS que tiene configurado Android, dig lee su propio archivo de configuración, que en Termux está en `$PREFIX/etc/resolv.conf`. Puedes comprobar que tiene con:  
+```bash
+cat $PREFIX/etc/resolv.conf
+```  
+Si dig te dice que no puede contactar con ningún servidor o ese archivo no existe, no pasa nada, simplemente indícale tu el servidor con @ y te olvidas de él. Dentro de proot-distro suele estar en /etc/resolv.conf.  
+  
+Otros dos programas que hacen lo mismo con una salida mas sencilla son host y nslookup:  
+```bash
+host example.com
+nslookup example.com
+```  
+  
+Todos estos programas construyen la consulta DNS automáticamente y la envían. Si queremos tener total control de lo enviado, volvemos a ncat. Para enviar la consulta que explicamos antes podemos usar printf, que nos permite escribir cualquier byte con \x seguido de dos números hexadecimales:  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | xxd
+```  
+  
+Fíjate que no hace falta pasar las letras a hexadecimal, podemos mezclar bytes con texto normal. La salida del comando anterior es:  
+```
+00000000: 1234 0100 0001 0000 0000 0000 0765 7861  .4...........exa
+00000010: 6d70 6c65 0363 6f6d 0000 0100 01         mple.com.....
+```  
+  
+Es exactamente el mensaje de antes, 29 bytes. xxd muestra en hexadecimal lo que recibe, a la derecha tienes la columna con las letras. Si no lo tienes instalado usa `pkg install xxd`.  
+  
+Ahora en lugar de pasárselo a xxd se lo pasamos a ncat, y a su salida le ponemos xxd para poder leer la respuesta:  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | ncat -u -i 1 8.8.8.8 53 | xxd
+```  
+  
+Explicamos los argumentos de ncat. *-u* le indica que use UDP en lugar de TCP. *-i 1* le indica que si pasa 1 segundo sin recibir nada, termine. Sin esto ncat se quedaría esperando eternamente, ya que UDP no tiene una conexión que se cierre y ncat nunca sabe cuando acaba la comunicación. Y por último 8.8.8.8 es el servidor DNS (el de Google) y 53 el puerto por defecto de DNS.  
+  
+Lo que recibes es la respuesta DNS en hexadecimal. En el siguiente apartado vemos como interpretarla.  
+  
+Con dig también puedes forzar el uso de TCP en lugar de UDP con el argumento +tcp. DNS usa UDP por ser mas rápido pero si la respuesta es demasiado grande para caber en un paquete, el servidor activa en la respuesta la flag *TC* (Truncated, en español truncado) y el cliente debe repetir la pregunta por TCP:  
+```bash
+dig +tcp example.com
+```  
+  
+*IMPORTANTE*: Recuerda lo que hablamos en el capítulo de HTTP sobre las pruebas. Preguntar la IP de un dominio a un resolver público como el de Google es algo totalmente normal y legal, es para lo que existen. Pero igual que no debes enviar peticiones malformadas a servidores que no son tuyos, tampoco debes enviar consultas raras o en grandes cantidades a servidores DNS ajenos. Los resolvers públicos limitan y bloquean a quien abusa de ellos. Para pruebas de fuzzing y demás lo correcto es montar tu propio servidor DNS en local, y eso es justo lo que haremos mas adelante en este capítulo.  
+
+##### Respuesta DNS
+Cuando enviamos la consulta, el servidor nos responde también con DNS. La respuesta tiene la misma estructura que la consulta (la cabecera de 12 bytes y la pregunta, que nos devuelve copiada) a la que se le añaden las respuestas.  
+  
+Para ver una respuesta completa vamos a utilizar la de un servidor DNS que montaremos nosotros mismos al final del capítulo. La de un resolver público como 8.8.8.8 es igual, solo cambian algunos valores como las flags y los datos de la respuesta. Imagina que le preguntamos por el dominio ejemplo.test y nos responde:  
+  
+```
+1234 8500 0001 0001 0000 0000
+07 ejemplo 04 test 00
+0001 0001
+c00c 0001 0001 0000003c 0004 0a000001
+```  
+  
+(He dejado las letras en texto normal para que se lea mejor, en realidad son bytes.) La primera línea es la cabecera:  
+- El *ID* es 1234, el mismo que enviamos nosotros.  
+- Las *flags* ahora valen 8500. Escritas en binario son 1000 0101 0000 0000 y significan: el primer bit es *QR* (Query/Response). Vale 0 en las consultas y 1 en las respuestas. Luego tenemos el bit *AA* (Authoritative Answer, en español respuesta autoritativa) que está activo e indica que quien responde es el servidor oficial de ese dominio y no una caché. Y el bit *RD* que nos copió de nuestra consulta. En las respuestas de un resolver público normalmente verás 8180, porque en lugar de AA se activa el bit *RA* (Recursion Available, en español recursión disponible) que indica que ese servidor sabe buscar respuestas por nosotros.  
+- El último dígito de las flags es el *RCODE*, el código de respuesta. Vale 0, que significa que todo ha ido bien.  
+- Ahora *QDCOUNT* vale 1 (nos devuelve la pregunta) y *ANCOUNT* vale 1 (una respuesta). Los otros dos siguen a 0.  
+  
+La segunda y tercera línea es la pregunta, que nos la devuelve tal cual la enviamos.  
+  
+La cuarta línea es la respuesta (registro de recurso, RR) y tiene 6 campos:  
+- *c00c*: El nombre al que corresponde esta respuesta. Para no repetir el nombre entero se utiliza un puntero, que se detecta porque sus dos primeros bits valen 1. Los demás bits indican en que posición del mensaje está el nombre. 00c es 12, la posición donde empieza la pregunta, justo después de la cabecera. Es decir, "el nombre es el de la pregunta".  
+- *0001*: El tipo, en este caso A.  
+- *0001*: La clase, IN.  
+- *0000003c*: El TTL (Time To Live, en español tiempo de vida). Son los segundos que quien reciba la respuesta puede guardarla en su caché. 3c en hexadecimal es 60.  
+- *0004*: La longitud de los datos, que son 4 bytes.  
+- *0a000001*: Los datos, en este caso una IP versión 4, 4 bytes, 0a=10, 00=0, 00=0, 01=1. Es decir, 10.0.0.1.  
+  
+Si el servidor nos responde con varias IPs, tendremos varios registros con este formato uno detrás de otro y ANCOUNT valdrá el número de registros.  
+
+###### Códigos de respuesta
+El código de respuesta (RCODE) ocupa los últimos 4 bits de las flags. Los mas comunes son:  
+  
+- *0 NOERROR*: Todo ha ido bien. Ojo, esto no significa que haya respuestas. Si preguntas por un registro MX de un dominio que existe pero no tiene registros MX, te responderá NOERROR con 0 respuestas.  
+  
+- *1 FORMERR*: La consulta estaba mal formada y el servidor no la ha entendido.  
+  
+- *2 SERVFAIL*: El servidor ha tenido un fallo al intentar resolver la consulta. Suele ocurrir cuando el servidor autoritativo del dominio no responde o está mal configurado.  
+  
+- *3 NXDOMAIN*: Ese dominio no existe. Es el equivalente DNS al 404 de HTTP.  
+  
+- *4 NOTIMP*: El servidor no ha implementado ese tipo de consulta. Es como el 501 de HTTP.  
+  
+- *5 REFUSED*: El servidor se niega a responder, por ejemplo porque no atiende consultas de gente de fuera de su red.  
+  
+Con dig el código de respuesta aparece en la línea *status* de la cabecera. Prueba con un dominio que no exista:  
+```bash
+dig example.com.noexiste
+```  
+  
+Y fíjate en que pone `status: NXDOMAIN`. Con la ayuda de dig vamos a ver la respuesta de nuestro servidor anterior de una forma mas legible (en cuanto lo tengamos en marcha):  
+  
+```
+; <<>> DiG 9.18.19 <<>> +noedns @127.0.0.1 -p 5300 ejemplo.test
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 51522
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+;; WARNING: recursion requested but not available
+
+;; QUESTION SECTION:
+;ejemplo.test.			IN	A
+
+;; ANSWER SECTION:
+ejemplo.test.		60	IN	A	10.0.0.1
+
+;; Query time: 0 msec
+;; SERVER: 127.0.0.1#5300(127.0.0.1) (UDP)
+;; WHEN: Tue Dec 01 12:00:00 CET 2026
+;; MSG SIZE  rcvd: 46
+```  
+  
+(El número de versión, el id y la fecha serán distintos en tu terminal.) Si comparas con lo que hemos visto en hexadecimal, todo cuadra: `qr aa rd` son las flags, `status: NOERROR` es el RCODE, `ANSWER: 1` es ANCOUNT, el 60 es el TTL y el 46 de MSG SIZE son los bytes que ocupa el mensaje. El aviso *recursion requested but not available* nos lo da porque nuestra consulta llevaba el bit RD activado y la respuesta no lleva el RA, es decir, le pedimos que buscara por nosotros pero nos avisa que no sabe hacerlo, y es normal en servidores autoritativos.  
+
+##### Caché y TTL
+Ya hemos hablado del TTL. Si le preguntas varias veces seguidas a un resolver público por el mismo dominio, verás como el número de la segunda columna (el TTL) va bajando, porque ese resolver tiene la respuesta guardada en su caché y te dice cuanto tiempo le queda de validez:  
+```bash
+for i in 1 2 3; do dig @8.8.8.8 example.com +noall +answer; sleep 5; done
+```  
+  
+*+noall +answer* le dice a dig que no muestre nada excepto la sección de respuestas. Cuando el TTL llega a 0 el resolver vuelve a preguntar al servidor autoritativo y el contador vuelve a subir. Algunos resolvers públicos están formados por muchas máquinas y cada una tiene su caché, asique es posible que veas saltos raros en los números. Es normal.  
+  
+La caché es la razón de que cuando cambias la IP de tu dominio no se actualice en todo el mundo a la vez. Hasta que no caduque el TTL, cada resolver seguirá dando la IP antigua. Por eso antes de hacer una migración se suele bajar el TTL unas horas antes.  
+  
+Tu móvil también tiene su propia caché. Y el navegador la suya. Cuando algo en internet te sigue llevando a la IP antigua a pesar de que ya está cambiado, normalmente es un problema de caché.  
+
+##### Archivo hosts
+Antes de preguntarle a ningún servidor DNS, los sistemas Linux miran en un archivo llamado *hosts* donde podemos escribir nosotros nuestras propias traducciones nombre-IP. El orden en que se consulta cada cosa lo decide el archivo */etc/nsswitch.conf*. En una distribución Debian lo normal es que ponga `hosts: files dns`, que significa "primero el archivo y si no está, el DNS".  
+  
+Android guarda su archivo hosts en /system/etc/hosts, que no se puede modificar sin root. Asique para probar esto vamos a utilizar una distribución de proot-distro, que tiene su propio sistema de ficheros donde podemos editar lo que queramos (si no la tienes instalada mira el [Capítulo 11: Proot-Distro](#cap%C3%ADtulo-11-proot-distro)):  
+```bash
+proot-distro login debian
+```  
+  
+Dentro de Debian ejecuta:  
+```bash
+echo '127.0.0.1 miweb.test' >> /etc/hosts
+getent hosts miweb.test
+```  
+  
+*getent* es un comando que le pregunta al sistema siguiendo el orden de nsswitch.conf. Debe devolverte `127.0.0.1       miweb.test`. Hemos inventado un dominio que no existe y que ahora, en nuestro sistema, apunta a nuestro propio móvil. Ahora haz la prueba con dig, que viene del paquete que instalaste antes (en Debian con `apt install dnsutils`):  
+```bash
+dig miweb.test +short
+```  
+  
+No devuelve nada. Esto es porque dig no mira el archivo hosts, el solo habla DNS. En cambio programas como curl, ping, navegadores, etc, si lo utilizan. Esto tiene muchísima utilidad para testear cosas, por ejemplo para ver como se comporta tu servidor web con un nombre de dominio sin tener que comprar el dominio.  
+  
+Sal de Debian con `exit` y vamos con otra forma de hacer lo mismo.  
+
+###### curl --resolve
+Si no quieres tocar ningún archivo, curl te permite decirle tu a que IP tiene que ir un nombre, saltándose DNS. El formato es `--resolve dominio:puerto:IP`. Vamos a probarlo con el servidor web del [Capítulo 25: Protocolo HTTP](#cap%C3%ADtulo-25-protocolo-http). Arranca en una sesión de Termux el servidor del final de ese capítulo:  
+```bash
+./servidor_web.sh
+```  
+  
+Y desde otra sesión haz la petición a example.com, pero obligando a que en lugar de ir a la IP real vaya a la de nuestro móvil:  
+```bash
+curl -v --resolve example.com:8080:127.0.0.1 http://example.com:8080
+```  
+  
+Verás como curl te dice `Added example.com:8080:127.0.0.1 to DNS cache` y `Connected to example.com (127.0.0.1) port 8080`. Ha conectado con nuestro servidor local, pero en la petición HTTP que ha enviado, la cabecera Host dice example.com:8080. Es decir, DNS (la IP) y HTTP (la cabecera Host) son cosas totalmente independientes. Puedes mandarle a un servidor cualquier nombre en la cabecera Host sin importar a que IP estés conectando. Si hay una página alojada en ese servidor para ese nombre te la enseñará, aunque el DNS de ese nombre apunte a otro sitio.  
+
+##### DNS cifrado
+Igual que HTTP tiene su versión segura HTTPS, DNS también la tiene. El problema del DNS normal es que viaja sin cifrar. Cualquiera que pueda ver tu tráfico (por ejemplo alguien en la misma wifi) puede ver todos los dominios que consultas, aunque luego la conexión con la web sea HTTPS y no pueda ver que haces dentro. Hay dos formas de cifrarlo:  
+  
+- *DoT* (DNS over TLS, en español DNS sobre TLS): El mismo mensaje DNS de siempre pero dentro de un tunel TLS, en el puerto 853. Android 9 y superiores lo traen integrado en los ajustes con el nombre de *DNS privado* (suele estar dentro de los ajustes de red e internet).  
+- *DoH* (DNS over HTTPS, en español DNS sobre HTTPS): El mensaje DNS viaja dentro de una petición HTTPS normal, en el puerto 443. Es el que usan muchos navegadores. Al ser tráfico HTTPS normal es muy difícil bloquearlo.  
+  
+Podemos probar DoT con ncat y la flag --ssl que ya vimos en el capítulo de HTTP. Solo hay una diferencia con UDP. Al utilizar TCP el mensaje DNS debe llevar delante 2 bytes que indican su longitud. Nuestra consulta mide 29 bytes, que en hexadecimal es 1d, asique le ponemos delante `\x00\x1d`:  
+```bash
+printf '\x00\x1d\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | ncat --ssl -i 2 1.1.1.1 853 | xxd
+```  
+  
+La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
+  
+Para probar DoH lo mas sencillo es utilizar curl. Algunos servidores DNS tienen una API en formato JSON que nos devuelve la respuesta legible:  
+```bash
+curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=example.com&type=A'
+```  
+  
+Fíjate que esto es una petición HTTP normal con parámetros de consulta, tal como vimos en el capítulo anterior (name y type). Y el propio curl sabe utilizar DoH para resolver los dominios de lo que le pidas, con el argumento --doh-url:  
+```bash
+curl --doh-url https://cloudflare-dns.com/dns-query -I https://example.com
+```  
+  
+Esto último primero pregunta la IP por DoH y luego hace la petición HTTPS a la IP que le han dado.  
+
+##### Servidor DNS mínimo
+Vamos a crear un servidor DNS mínimo. Con HTTP nos bastaba con ncat y un script de Bash porque los mensajes son texto. En DNS los mensajes son binarios y Bash no es buena herramienta para manejar bytes, asique vamos a utilizar python3, que ya instalamos al principio del capítulo.  
+  
+Hay un detalle importante. El puerto oficial de DNS es el 53, pero Android no permite a las aplicaciones sin root abrir puertos menores que 1024. Asique utilizaremos el 5300.  
+  
+```python
+#!/usr/bin/env python3
+
+import socket
+import struct
+
+# Puerto en el que escuchará el servidor DNS.
+# El 53 es el puerto oficial pero Android no deja usar puertos menores de 1024 sin root
+PUERTO = 5300
+
+# Registros que conoce nuestro servidor: (nombre, tipo) -> valor
+# Tipo 1 = A, tipo 16 = TXT
+REGISTROS = {
+    ("ejemplo.test", 1): "10.0.0.1",
+    ("www.ejemplo.test", 1): "10.0.0.1",
+    ("termux.test", 1): "10.0.0.2",
+    ("termux.test", 16): "Hola desde mi servidor DNS"
+}
+
+def leer_nombre(datos, pos):
+    # Los nombres van en etiquetas: 1 byte con la longitud y despues las letras
+    # Se acaba con un byte a 0
+    etiquetas = []
+    while True:
+        longitud = datos[pos]
+        pos += 1
+        if longitud == 0:
+            break
+        # Si la longitud es mayor de 63 no es una etiqueta valida (o es un puntero)
+        if longitud > 63:
+            raise ValueError("etiqueta no valida")
+        etiquetas.append(datos[pos:pos + longitud].decode("ascii").lower())
+        pos += longitud
+    return ".".join(etiquetas), pos
+
+def manejar_solicitud(datos):
+    # La cabecera mide 12 bytes, si es mas corto no es una consulta DNS
+    if len(datos) < 12:
+        return None
+
+    ident, flags, qd, an, ns, ar = struct.unpack("!6H", datos[:12])
+
+    # Si el bit QR vale 1 es una respuesta, no una consulta. No contestamos a respuestas
+    if flags & 0x8000:
+        return None
+
+    opcode = (flags >> 11) & 0xF
+    rd = (flags >> 8) & 1
+
+    # Solo atendemos consultas normales con 1 pregunta
+    # Si no, respondemos NOTIMP (4)
+    if opcode != 0 or qd != 1:
+        return struct.pack("!6H", ident, 0x8000 | (opcode << 11) | (rd << 8) | 4, 0, 0, 0, 0)
+
+    try:
+        nombre, pos = leer_nombre(datos, 12)
+        tipo, clase = struct.unpack("!2H", datos[pos:pos + 4])
+    except (ValueError, IndexError, struct.error, UnicodeDecodeError):
+        # FORMERR (1): la consulta esta mal formada
+        return struct.pack("!6H", ident, 0x8000 | (rd << 8) | 1, 0, 0, 0, 0)
+
+    pregunta = datos[12:pos + 4]
+    print("Consulta: " + nombre + " tipo " + str(tipo))
+
+    respuestas = b""
+    cantidad = 0
+    rcode = 0
+
+    valor = REGISTROS.get((nombre, tipo))
+    if valor is not None:
+        if tipo == 1:
+            rdata = socket.inet_aton(valor)
+        else:
+            texto = valor.encode()
+            rdata = bytes([len(texto)]) + texto
+        # 0xC00C es un puntero al nombre de la pregunta (byte 12 de la cabecera)
+        respuestas = struct.pack("!HHHIH", 0xC00C, tipo, 1, 60, len(rdata)) + rdata
+        cantidad = 1
+    elif not any(n == nombre for (n, t) in REGISTROS):
+        # NXDOMAIN (3): ese dominio no existe
+        rcode = 3
+
+    # QR=1 (respuesta), AA=1 (somos autoritativos), RD copiado de la consulta
+    flags_resp = 0x8000 | 0x0400 | (rd << 8) | rcode
+    cabecera = struct.pack("!6H", ident, flags_resp, 1, cantidad, 0, 0)
+    return cabecera + pregunta + respuestas
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.bind(("127.0.0.1", PUERTO))
+print("Servidor DNS escuchando en 127.0.0.1:" + str(PUERTO))
+
+while True:
+    datos, cliente = sock.recvfrom(512)
+    try:
+        respuesta = manejar_solicitud(datos)
+    except Exception as e:
+        print("Error: " + str(e))
+        respuesta = None
+    if respuesta:
+        sock.sendto(respuesta, cliente)
+```  
+  
+Guarda el código como servidor_dns.py y ejecútalo con el comando:  
+```bash
+python3 servidor_dns.py
+```  
+  
+Te dirá que está escuchando en el puerto 5300. Déjalo abierto y abre otra sesión de Termux (desliza desde el borde izquierdo de la pantalla y pulsa NEW SESSION) para hacer las pruebas. Para detener el servidor pulsa Ctrl + C en su sesión.  
+  
+Como puedes ver en el código, lo único que hace es leer la cabecera y la pregunta, buscar en el diccionario REGISTROS si tiene lo que le piden y construir la respuesta con la estructura que explicamos antes. Si le preguntas por un nombre que no conoce responde NXDOMAIN y si le mandas algo que no es una consulta DNS lo ignora o responde FORMERR. Solo escucha en 127.0.0.1, es decir, solo puedes hablar con él desde tu propio móvil.  
+
+###### Pruebas manuales
+Primero con dig. Nuestro servidor es muy simple y no entiende las extensiones (EDNS) que dig añade por defecto a las consultas, asique las desactivamos con +noedns. Con -p indicamos el puerto:  
+```bash
+dig +noedns @127.0.0.1 -p 5300 ejemplo.test
+dig +noedns @127.0.0.1 -p 5300 ejemplo.test +short
+dig +noedns @127.0.0.1 -p 5300 termux.test TXT
+```  
+  
+El segundo comando debe devolverte solo `10.0.0.1` y el tercero el texto "Hola desde mi servidor DNS". En la sesión donde está el servidor verás como va apareciendo `Consulta: ejemplo.test tipo 1` cada vez que le preguntas algo.  
+  
+Ahora con ncat, construyendo la consulta a mano. Primero para un dominio que sí conoce, ejemplo.test (esta es la que explicamos en el apartado de la respuesta):  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x01\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+```  
+  
+La respuesta es:  
+```
+00000000: 1234 8500 0001 0001 0000 0000 0765 6a65  .4...........eje
+00000010: 6d70 6c6f 0474 6573 7400 0001 0001 c00c  mplo.test.......
+00000020: 0001 0001 0000 003c 0004 0a00 0001       .......<......
+```  
+  
+Es exactamente lo que vimos en el apartado Respuesta DNS. Si en lugar de ejemplo.test preguntamos por un dominio que no conoce, noexiste.test (8 letras, por eso empieza por 08):  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x08noexiste\x04test\x00\x00\x01\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+```  
+  
+Fíjate en la cabecera de la respuesta: `1234 8503 0001 0000 ...`. Las flags acaban en 3, que es NXDOMAIN, y el número de respuestas es 0.  
+  
+Y si preguntamos por un tipo que ese dominio no tiene, por ejemplo el registro MX (tipo 15, 000f en hexadecimal) de ejemplo.test:  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x0f\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+```  
+  
+Aquí las flags son `8500`, el RCODE vale 0 (NOERROR) pero tampoco hay respuestas. Esta es la diferencia que hablamos antes: el dominio existe (NOERROR) pero no tiene ese tipo de registro. Con dig lo verás como `status: NOERROR` y `ANSWER: 0`.  
+  
+Para el tipo TXT (tipo 16, 0010 en hexadecimal) de termux.test:  
+```bash
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x06termux\x04test\x00\x00\x10\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+```  
+  
+En la columna de la derecha de xxd verás el texto "Hola desde mi servidor DNS". Los registros TXT empiezan con un byte que indica la longitud del texto.  
+  
+Ahora vamos a hacer lo que se hace en las pruebas de seguridad (esto sí puedes hacerlo, porque es tu propio servidor). Vamos a enviarle cosas que no tienen sentido para ver como reacciona. Por ejemplo un texto cualquiera, una consulta cortada a la mitad, una etiqueta con una longitud imposible (el byte `\xc8` es 200 y las etiquetas no pueden pasar de 63) y 40 bytes aleatorios:  
+```bash
+echo 'hola' | ncat -u -i 1 127.0.0.1 5300 | xxd
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejem' | ncat -u -i 1 127.0.0.1 5300 | xxd
+printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\xc8aaa' | ncat -u -i 1 127.0.0.1 5300 | xxd
+head -c 40 /dev/urandom | ncat -u -i 1 127.0.0.1 5300 | xxd
+```  
+  
+En el primero no obtienes ninguna respuesta, porque ni siquiera llega a los 12 bytes de una cabecera y el servidor lo ignora. En el segundo y el tercero responde con `1234 8101 ...` que es FORMERR (RCODE 1, consulta mal formada). En el último depende de los bytes que salgan, puede no responder o responder con un RCODE 4 (NOTIMP). Lo importante es que después de todo esto, el servidor sigue vivo y respondiendo a las consultas normales. Si no fuese así, alguien podría dejarlo fuera de servicio enviándole un solo paquete. Compruébalo volviendo a preguntar por ejemplo.test con dig.  
+  
+Así es como se testean los servidores DNS, y hay programas que automatizan todo esto (fuzzers). Si algún día modificas el código del servidor y se te rompe con alguna de estas pruebas, ya sabes donde está el fallo.  
+
+##### Seguridad en DNS
+Para terminar, unas pinceladas de por qué DNS importa tanto en seguridad. Mas adelante en el libro los veremos con calma:  
+  
+- *DNS spoofing/cache poisoning* (suplantación/envenenamiento de caché): Como DNS normal va por UDP y sin cifrar, un atacante que consiga colar una respuesta falsa antes que la real puede hacer que un resolver (o tu móvil) guarde una IP falsa para un dominio y te lleve a una web que no es la verdadera. Por eso existen DNSSEC, DoT y DoH.  
+- *Amplificación*: Una consulta DNS pequeña puede generar una respuesta enorme, y como UDP no comprueba quien envía el paquete, se pueden falsificar las consultas para que las respuestas vayan a una víctima. Por eso los resolvers abiertos que responden a todo el mundo se consideran un fallo de configuración.  
+- *Secuestro de subdominios*: Si un subdominio apunta a un servicio externo que ya no existe, alguien podría crear ese servicio y quedarse con él. Lo veremos en el Capítulo 65: Subdomain/Domain Takeover.  
+- *Privacidad*: Tus consultas DNS dicen a donde te conectas. Quien administra el resolver que utilizas (tu operadora, Google, Cloudflare...) puede ver todos los dominios que visitas aunque luego uses HTTPS.  
+  
+En el Capítulo 74: Dig veremos mucho mas a fondo esta herramienta y como se utiliza en auditorías.  
 
 [Tabla de Contenidos](#tabla-de-contenidos)
 
