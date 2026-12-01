@@ -4226,6 +4226,168 @@ dig +trace example.com
 ```  
 Verás como dig va preguntando primero a los servidores raíz, luego a los del .com y por último a los de example.com. Puede que alguna wifi o alguna operadora bloquee estas consultas, si no te funciona prueba con otra red.  
 
+```bash
+; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> +trace example.com
+;; global options: +cmd
+.                       518400  IN      NS      a.root-servers.net.
+.                       518400  IN      NS      b.root-servers.net.
+.                       518400  IN      NS      c.root-servers.net.
+.                       518400  IN      NS      d.root-servers.net.
+.                       518400  IN      NS      e.root-servers.net.
+.                       518400  IN      NS      f.root-servers.net.
+.                       518400  IN      NS      g.root-servers.net.
+.                       518400  IN      NS      h.root-servers.net.
+.                       518400  IN      NS      i.root-servers.net.
+.                       518400  IN      NS      j.root-servers.net.
+.                       518400  IN      NS      k.root-servers.net.
+.                       518400  IN      NS      l.root-servers.net.
+.                       518400  IN      NS      m.root-servers.net.
+.                       518400  IN      RRSIG   NS 8 0 518400 20261213210000 20261130200000 8763 . gIZzP/BMDoo5JUxOKTs2ssRrstWmlOTXEIWwZqD3A+WIFsSM8nSkSyA2 DKYJpLKnidCqXLeQ2jbqzwCswvrb+6ZCk2z191y+RANTRRQ1IoB6DBRg rC98mWo2CpOPC0PXV3U65K4cIXWKzubsTdF6ZagT7IsM+7itTMes1M0B EPu92SUb+X768+cS/VPT+1z9C9mg/Bk9n5doAzzbh2UokKUA6DGu8+an DRwEy836VnxR2ctNHcxRat+z6mhrBfrln0xyLnmHioWD3i4BZQB2Ov7w cpRvNLBfopKSvs3mdUY17hn4f5X0s4df3/X6bVALY1PYgVoDnBdxAwvi RV5l+g==
+;; Received 525 bytes from 1.1.1.1#53(1.1.1.1) in 140 ms
+
+com.                    172800  IN      NS      a.gtld-servers.net.
+com.                    172800  IN      NS      b.gtld-servers.net.
+com.                    172800  IN      NS      c.gtld-servers.net.
+com.                    172800  IN      NS      d.gtld-servers.net.
+com.                    172800  IN      NS      e.gtld-servers.net.
+com.                    172800  IN      NS      f.gtld-servers.net.
+com.                    172800  IN      NS      g.gtld-servers.net.
+com.                    172800  IN      NS      h.gtld-servers.net.
+com.                    172800  IN      NS      i.gtld-servers.net.
+com.                    172800  IN      NS      j.gtld-servers.net.
+com.                    172800  IN      NS      k.gtld-servers.net.
+com.                    172800  IN      NS      l.gtld-servers.net.
+com.                    172800  IN      NS      m.gtld-servers.net.
+com.                    86400   IN      DS      19718 13 2 8ACBB0CD28F41250A80A491389424D341522D946B0DA0C0291F2D3D7 71D7805A
+com.                    86400   IN      RRSIG   DS 8 1 86400 20261213210000 20261130200000 8763 . UeSZUbczKv/Hw0g5rYELMhSCYcpmC0vSomhANjQAwbhr+qbsutcjyIon 3kR2I3NFq4kvsefZHwu9XPOOmf/SXjXMggCjk4h6Ea3I8wtTl96RJOoW r3WndeX5jhOoCrGXpNNstrsE3pQaW8fo1ZdweJn3RtUDt4wB2yrJhseO W0aTBIudzIeXRZrhy/7nC8ym5PCESPwYlCVhdQsVC//J57GKwgQW+vPL s4bFbf0vtoC557px9H8VVBohRN/ftNPfsI2E9fhO1ulbFBkQXh1gSDOz V7fZ7vUF1eNXjNlI33zHiK9MCpaqRHdTAvuv+MxyU8hilT4vvkmvys9R 6BXKXQ==
+;; Received 1171 bytes from 193.0.14.129#53(k.root-servers.net) in 88 ms
+
+;; UDP setup with 2001:503:d414::30#53(2001:503:d414::30) for example.com failed: network unreachable.
+;; no servers could be reached
+;; UDP setup with 2001:503:d414::30#53(2001:503:d414::30) for example.com failed: network unreachable.
+;; no servers could be reached
+;; UDP setup with 2001:503:d414::30#53(2001:503:d414::30) for example.com failed: network unreachable.
+;; UDP setup with 2001:502:8cc::30#53(2001:502:8cc::30) for example.com failed: network unreachable.
+example.com.            172800  IN      NS      hera.ns.cloudflare.com.
+example.com.            172800  IN      NS      elliott.ns.cloudflare.com.
+example.com.            86400   IN      DS      2371 13 2 C988EC423E3880EB8DD8A46FE06CA230EE23F35B578D64E78B29C3E1 C83D245A
+example.com.            86400   IN      RRSIG   DS 13 2 86400 20261207013712 20261130002712 65344 com. /sntN0ef62xSuQE4FH5aN1SjforJ+WuwUFnzOteos3/+SlmOaD+9GOy7 AkJjSG6Eq34w8J57SfG+sSUZq5bmzA==
+;; Received 506 bytes from 192.26.92.30#53(c.gtld-servers.net) in 100 ms
+
+;; UDP setup with 2a06:98c1:50::ac40:20a2#53(2a06:98c1:50::ac40:20a2) for example.com failed: network unreachable.
+;; UDP setup with 2606:4700:58::a29f:2ce4#53(2606:4700:58::a29f:2ce4) for example.com failed: network unreachable.
+;; UDP setup with 2606:4700:50::adf5:3aa2#53(2606:4700:50::adf5:3aa2) for example.com failed: network unreachable.
+example.com.            300     IN      A       172.66.147.243
+example.com.            300     IN      A       104.20.23.154
+example.com.            300     IN      RRSIG   A 13 2 300 20261202043643 20261130023643 34505 example.com. X/XaHOpXA1Ow5ouOA+fApuSy1dW57XH2W74QbjTrGu41EgHCt9m8W3av FpHXsw4bgjjqnmdZkndRFABLovsJTA==
+;; Received 179 bytes from 162.159.44.228#53(elliott.ns.cloudflare.com) in 60 ms
+```
+
+###### Explicación de dig +trace
+Esa salida parece mucho texto, pero en realidad son solo 4 bloques y cada uno es uno de los pasos que explicamos al principio del capítulo (del 3 al 6). En cada bloque dig le hace una pregunta a un servidor distinto y este le responde "yo no sé la IP, pero pregúntale a estos otros". Es justo lo que hace un resolver cuando le preguntas por un dominio que no tiene en caché, solo que esta vez lo hace dig delante de tus ojos.
+
+Vamos a explicar que es cada apartado. Primero las dos líneas del principio:
+- `; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> +trace example.com`: La versión de dig que se ha utilizado (en este caso la de Debian 13, ejecutada dentro de proot-distro) y el comando que le pasamos. Tu versión puede ser distinta.
+- `;; global options: +cmd`: Las opciones globales. +cmd significa que dig muestra el comando al principio. No tiene mas importancia.
+
+Todas las líneas que no empiezan por `;` son registros DNS y todos tienen el mismo formato, el que vimos en el apartado Respuesta DNS: nombre, TTL, clase, tipo y datos. Por ejemplo:
+```
+example.com.            172800  IN      NS      hera.ns.cloudflare.com.
+```
+Esta línea dice "los servidores de nombres (NS) del dominio example.com son hera.ns.cloudflare.com, y puedes guardar este dato en la caché durante 172800 segundos (2 días)". Las líneas que empiezan por `;; Received` no son DNS, las añade dig para contarnos de quien recibió el bloque, cuantos bytes ocupaba y cuanto tardó.
+
+###### Bloque 1: los servidores raíz
+```
+.                       518400  IN      NS      a.root-servers.net.
+...
+.                       518400  IN      NS      m.root-servers.net.
+.                       518400  IN      RRSIG   NS 8 0 518400 ...
+;; Received 525 bytes from 1.1.1.1#53(1.1.1.1) in 140 ms
+```
+El nombre es simplemente un punto. Es la raíz de DNS de la que hablamos antes, el punto final de todos los dominios. Aquí dig pregunta "quienes son los servidores de nombres de la raíz?" y obtiene los 13 (de a.root-servers.net a m.root-servers.net) que ya conoces. El TTL es 518400, que son 6 días. Cambian tan poco que se pueden guardar mucho tiempo.
+
+Fíjate en que este primer bloque *no* lo responde un servidor raíz sino 1.1.1.1. Es el resolver que tenía configurado esa máquina. dig necesita saber por donde empezar y se lo pregunta a tu resolver normal. A partir de aquí ya no vuelve a utilizarlo, y empieza a preguntar él directamente a los servidores raíz, como un resolver.
+
+###### Bloque 2: los servidores del TLD .com
+```
+com.                    172800  IN      NS      a.gtld-servers.net.
+...
+com.                    172800  IN      NS      m.gtld-servers.net.
+com.                    86400   IN      DS      19718 13 2 8ACBB0CD...
+com.                    86400   IN      RRSIG   DS 8 1 86400 ...
+;; Received 1171 bytes from 193.0.14.129#53(k.root-servers.net) in 88 ms
+```
+Ahora dig ya está hablando con un servidor raíz, en concreto con k.root-servers.net (193.0.14.129). Eligió uno de los 13 que le dio el bloque anterior. Le pregunta por example.com y el servidor raíz *no sabe la IP*, no es su trabajo. Lo que hace es lo que se conoce como _delegación_ (referral): "yo no me encargo de example.com, pero sí se quien se encarga de .com, pregúntale a estos". Por eso la respuesta es la lista de servidores de .com (los gtld-servers) y no la IP. TTL 172800, 2 días.
+
+Las líneas DS y RRSIG son de seguridad (DNSSEC), las explicamos mas abajo.
+
+###### Bloque 3: los servidores de example.com
+```
+;; UDP setup with 2001:503:d414::30#53(...) for example.com failed: network unreachable.
+;; no servers could be reached
+...
+example.com.            172800  IN      NS      hera.ns.cloudflare.com.
+example.com.            172800  IN      NS      elliott.ns.cloudflare.com.
+example.com.            86400   IN      DS      2371 13 2 C988EC42...
+example.com.            86400   IN      RRSIG   DS 13 2 86400 ...
+;; Received 506 bytes from 192.26.92.30#53(c.gtld-servers.net) in 100 ms
+```
+Lo primero que ves son errores. No te asustes, no son un problema. Los servidores de .com tienen direcciones IPv4 y también IPv6 (esas que son como `2001:503:d414::30`) y dig intenta primero algunas de las IPv6. Si tu red (en este caso la wifi o los datos móviles) no tiene IPv6, el mensaje que te da es *network unreachable* (red inalcanzable) y *no servers could be reached* (no se pudo contactar con ningún servidor). Dig simplemente lo descarta y prueba con otra dirección. Si quieres que no te salga todo eso, puedes forzar a dig a utilizar solo IPv4 con el argumento -4:
+```bash
+dig -4 +trace example.com
+```
+
+Tras los errores, la respuesta viene de c.gtld-servers.net (192.26.92.30), uno de los servidores de .com del bloque anterior. Otra delegación: no sabe la IP pero sí quienes son los servidores de example.com, que son hera.ns.cloudflare.com y elliott.ns.cloudflare.com. Fíjate que tienen el mismo formato `nombre.ns.cloudflare.com` que te dan al añadir un dominio a Cloudflare en el [Capítulo 19: Cloudflared y Exponer Servicios](#cap%C3%ADtulo-19-cloudflared-y-exponer-servicios). Es decir, example.com tiene configurados los nameservers de Cloudflare igual que hicimos nosotros con nuestro dominio. Estos son los _servidores autoritativos_ de example.com.
+
+###### Bloque 4: la respuesta final
+```
+;; UDP setup with 2a06:98c1:50::ac40:20a2#53(...) for example.com failed: network unreachable.
+...
+example.com.            300     IN      A       172.66.147.243
+example.com.            300     IN      A       104.20.23.154
+example.com.            300     IN      RRSIG   A 13 2 300 ...
+;; Received 179 bytes from 162.159.44.228#53(elliott.ns.cloudflare.com) in 60 ms
+```
+Mas errores de IPv6, esta vez con las direcciones de los servidores de Cloudflare, y por último dig le pregunta a elliott.ns.cloudflare.com (162.159.44.228). Este sí es el servidor autoritativo, el que tiene la información oficial, y nos da lo que buscábamos, los registros A de example.com: 172.66.147.243 y 104.20.23.154. Dos IPs distintas, ya que un dominio puede tener todas las IPs que quiera. Los programas utilizan normalmente la primera o van probando. Son IPs de Cloudflare, igual que los servidores de nombres, asique example.com está detrás de Cloudflare. Estas IPs pueden cambiar con el tiempo (o ser distintas según desde donde pregunte cada uno) asique las que te salgan a ti pueden no ser estas.
+
+Fíjate en el TTL: 300 segundos (5 minutos). Es el valor que se puede guardar en caché la IP, mucho menos que los 2 días de los NS o los 6 días de la raíz. Los registros que cambian mas a menudo llevan TTL bajos, y los que casi nunca cambian, altos. Y esto hace que se pueda cambiar la IP de un dominio y que se vea en poco tiempo, pero cambiar de servidores de nombres tarde mucho mas en verse.
+
+Si sumas los tiempos de las 4 líneas Received (140 + 88 + 100 + 60 ms) tienes unos 0,4 segundos, que es lo que costaría la resolución sin caché. Con caché es instantáneo, ya que solo se pregunta al resolver, y por eso funcionan tan bien.
+
+###### DNSSEC: los registros DS y RRSIG
+Habrás visto que además de lo que preguntamos, salen unas líneas larguísimas de letras y números sin sentido. Son del sistema de seguridad *DNSSEC* (DNS Security Extensions, en español extensiones de seguridad de DNS). Dig +trace las pide automáticamente, por eso aparecen. Ya hablamos de que el DNS normal se puede falsificar. DNSSEC lo que hace es firmar digitalmente las respuestas, de forma que se pueda comprobar que no las ha modificado nadie por el camino. Se compone de dos tipos de registros:
+
+- *RRSIG*: Es la _firma_ de un grupo de registros. Los campos de `RRSIG A 13 2 300 20261202043643 20261130023643 34505 example.com. X/XaHOp...` son:
+    - `A`: El tipo de registros que firma. Esta firma es de los registros A.
+    - `13`: El algoritmo de firma. 13 es ECDSA P-256 con SHA-256 y 8 es RSA con SHA-256 (la raíz firma con RSA, por eso en sus líneas ves el 8, mientras que .com y example.com firman con ECDSA, por eso ves el 13).
+    - `2`: El número de etiquetas (partes) del nombre firmado. example.com tiene 2, com tiene 1 y la raíz 0.
+    - `300`: El TTL original del registro.
+    - `20261202043643` y `20261130023643`: Desde y hasta cuando es válida la firma, en formato AñoMesDíaHoraMinutoSegundo (en hora UTC). En este caso desde el 30 de noviembre de 2026 a las 02:36:43 hasta el 2 de diciembre de 2026 a las 04:36:43. Las firmas caducan y hay que renovarlas constantemente.
+    - `34505`: El _key tag_ (identificador de la clave) con la que se ha firmado. Un dominio puede tener varias claves.
+    - `example.com.`: El dominio que ha firmado (el _signer_). Fíjate en que el DS de .com lo firma `.` y el de example.com lo firma `com.` (las líneas RRSIG DS), porque cada zona firma lo que delega a la zona de abajo.
+    - Lo último es la firma en sí, en base64.
+
+- *DS* (Delegation Signer): Es el enlace entre una zona y la de abajo. Contiene un _hash_ (resumen) de la clave pública de la zona hija. En `com. IN DS 19718 13 2 8ACBB0CD...` 19718 es el key tag de la clave de .com, 13 el algoritmo de esa clave, 2 indica que el hash es SHA-256 y lo último es el hash. Es decir, la raíz dice "la clave legítima de .com es la que da este hash", y como además firma esa afirmación (RRSIG DS 8 1 ...), puedes confiar en ello si confías en la raíz. Lo mismo hace .com para example.com (`example.com. IN DS 2371 13 2 ...`) y por último example.com firma sus propios registros A.
+
+Eso se conoce como _cadena de confianza_: raíz → com → example.com. Un resolver que valida DNSSEC va comprobando eslabón por eslabón, y si algo no cuadra devuelve error en lugar de darte datos que podrían ser falsos. *Ojo*, dig no valida nada, solo te enseña las firmas. Es el resolver (por ejemplo 1.1.1.1) el que lo hace.
+
+###### Haciéndolo a mano
+Ahora que sabes lo que hace dig +trace, puedes hacerlo tú paso a paso. Vamos a preguntarle a cada servidor por separado. El argumento +norecurse quita el bit RD (el que significa "búscalo tu por mi") para que el servidor solo nos diga lo que sabe, y -4 para evitar los errores de IPv6:
+```bash
+dig -4 +norecurse @a.root-servers.net example.com
+```
+Verás que `ANSWER: 0` y que en la sección `AUTHORITY` aparecen los servidores de .com (el bloque 2). Ahora le preguntamos a uno de esos:
+```bash
+dig -4 +norecurse @a.gtld-servers.net example.com
+```
+Otra vez sin respuesta pero con los servidores de example.com en AUTHORITY (el bloque 3). Y por último preguntamos a uno de esos:
+```bash
+dig -4 +norecurse @elliott.ns.cloudflare.com example.com
+```
+Esta vez sí tendrás `ANSWER: 2` y en las flags aparecerá `aa` (Authoritative Answer), que como vimos antes indica que quien responde es el servidor oficial. Esa es la IP de verdad.
+
+*IMPORTANTE*: Son 3 consultas normales a servidores públicos, sin problema. Pero igual que con lo anterior, no hagas bucles ni consultas masivas contra los servidores raíz ni los de TLD. No es tu servidor y no es para eso.
+
 ##### Consulta DNS
 DNS por defecto utiliza el protocolo UDP en el puerto 53. Al contrario que HTTP, que es un protocolo de texto que podemos leer y escribir a mano, DNS es un protocolo *binario*. Esto quiere decir que los mensajes no son texto sino bytes y para escribirlos a mano tenemos que escribirlos en hexadecimal. No te asustes, es mas sencillo de lo que parece.  
   
