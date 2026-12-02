@@ -3989,7 +3989,6 @@ q=Termux&lr=lang_es
 
 
 ' | ncat google.com 80
-
 ```
 
   Si vemos la respuesta de google nos dice 405 Method Not Allowed (metodo no permitido), es decir, google.com/search en este caso no acepta que le hagamos las consultas por POST. Eso ya es decisión de cada web. Otros buscadores como duckduckgo si que permiten tanto la búsqueda por parámetros en GET como por POST  
@@ -4005,7 +4004,6 @@ q=Termux
 
 
 ' | ncat duckduckgo.com 80
-
 ```  
 
   Como ya comentamos anteriormente para realizar este tipo de peticiones "correctas" puedes utilizar curl, ya que es mas sencillo:  
@@ -4222,7 +4220,7 @@ Vamos a explicar para que sirve cada uno:
 - *nmap* ya sabes que trae *ncat*, la navaja suiza de las conexiones de red que utilizamos en el capítulo HTTP.  
 - *curl* es el comando para hacer peticiones web desde la terminal.  
 - *python3* es el lenguaje de programación con el que crearemos nuestro propio servidor DNS al final del capítulo.  
-- *xxd* nos muestra en hexadecimal el contenido que le enviemos (lo vemos justo despues).  
+- *xxd* nos muestra en hexadecimal el contenido que le enviemos.  
   
 Todo funciona sin root y directamente en Termux, igual que en el capítulo HTTP. Solo en el apartado del archivo hosts utilizaremos una distribución de [proot-distro](#cap%C3%ADtulo-11-proot-distro), la misma Alpine que usamos en el resto del libro.  
 
@@ -4255,7 +4253,7 @@ DNS por defecto utiliza UDP en el puerto 53 (si no recuerdas lo que es UDP o un 
 - *Hexadecimal* es una forma de escribir números en base 16 en lugar de base 10. Utiliza 16 símbolos: del 0 al 9 y de la a a la f (a=10, b=11, c=12, d=13, e=14, f=15). La ventaja es que un byte siempre se escribe con exactamente 2 dígitos hexadecimales, del 00 (0) al ff (255). Por ejemplo, 255 en hexadecimal es ff, 16 es 10 y 60 es 3c. Para distinguirlos de los números normales, en programación se les suele poner delante `0x` (0x3c) o `\x` (\x3c). Ya viste el comando xxd en el capítulo de comandos, es el que muestra cualquier cosa en hexadecimal.  
 - *ASCII* es una tabla que asigna un número a cada letra, número y símbolo. Así es como un ordenador, que solo entiende de números, guarda el texto. Por ejemplo la letra `e` es el número 65 en hexadecimal (101 en decimal), la `x` es 78 y la `a` es 61. La tabla completa tiene 128 símbolos y es la que se utiliza para los nombres de dominio.  
   
-Una consulta DNS se compone de una cabecera de 12 bytes seguida de la pregunta. Esta es la consulta que vamos a enviar para preguntar cual es la IP de example.com (el _registro A_, que explicamos justo después):  
+Una consulta DNS se compone de una cabecera de 12 bytes seguida de la pregunta. Esta es la consulta que vamos a enviar para preguntar cual es la IP de example.com:  
   
 ```
 1234 0100 0001 0000 0000 0000
@@ -4362,14 +4360,22 @@ Fíjate que no hace falta pasar las letras a hexadecimal, podemos mezclar bytes 
   
 Es exactamente el mensaje de antes, 29 bytes. En la columna de la izquierda xxd pone la posición (cuantos bytes lleva), en el centro los bytes en hexadecimal y a la derecha la misma información como texto, donde pone un punto para los bytes que no son letras. Ahí puedes leer example.com.  
   
-Ahora en lugar de pasárselo a xxd se lo pasamos a ncat, y a su salida le ponemos xxd para poder leer la respuesta:  
+Ahora en vez de mandarle el printf a xxd para verlo nosotros, te lo mandamos a ncat, pqra que lo envie por internet al servidor DNS de Google. Y a si respuesra le pasamos xxs para poder leerla (ya que responde en binario, puedes probar a quitar ```| xdd``` del final del comando si quieres entender el motivo por el que lo añadimos.  
+ Tambien el añadiremos el comando sleep, dado que algunas versiones de ncat se suelen cerar automáticamente tras enviar la petición, por tanto se cierran antes de recibir la respuesta completa. 
+
+> Como printf y sleep son dos comandos y necesitamos que la salida de los dos vaya junta a ncat, los metemos entre paréntesis. Los paréntesis agrupan varios comandos en uno solo (se ejecutan en una _subshell_, un Bash secundario) y lo que escriben todos ellos viaja por la tubería como si fuese la salida de un único comando:  
 ```bash
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | ncat -u -i 1 8.8.8.8 53 | xxd
+(
+  printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01'
+  sleep 1
+) | ncat -u 8.8.8.8 53 | xxd
 ```  
   
-Explicamos los argumentos de ncat. *-u* le indica que use UDP en lugar de TCP. *-i 1* le indica que si pasa 1 segundo sin recibir nada, termine. Sin esto ncat se quedaría esperando eternamente, ya que UDP no tiene una conexión que se cierre y ncat nunca sabe cuando acaba la comunicación. Y por último 8.8.8.8 es la IP del servidor DNS (el de Google) y 53 el puerto por defecto de DNS.  
+Primero se ejecuta printf, que envía la consulta a ncat. Después sleep espera 1 segundo, y mientras tanto ncat sigue abierto y recibe la respuesta, que xxd muestra. Cuando sleep termina se acaba también el paréntesis, ncat se cierra y el comando finaliza. Si tu red o el servidor son lentos y no te llega nada, aumenta el número de sleep. Esta es la forma que vamos a utilizar en todo el capítulo para enviar consultas con ncat.  
   
-Lo que recibes es la respuesta DNS en hexadecimal. En el siguiente apartado vemos como interpretarla.  
+Explicamos los argumentos de ncat. *-u* le indica que use UDP en lugar de TCP, 8.8.8.8 es la IP del servidor DNS (el de Google) y 53 el puerto por defecto de DNS.  
+  
+Lo que recibes es la respuesta DNS en hexadecimal. En el siguiente apartado vemos como interpretarla, y mas adelante veremos un script que lo hace por nosotros y nos escribe directamente las IPs.  
   
 Con dig también puedes forzar el uso de TCP en lugar de UDP con el argumento +tcp. DNS usa UDP por ser mas rápido pero si la respuesta es demasiado grande para caber en un paquete, el servidor activa en la respuesta la flag *TC* (Truncated, en español truncado) y el cliente debe repetir la pregunta por TCP:  
 ```bash
@@ -4413,6 +4419,76 @@ La cuarta línea es la respuesta (registro de recurso, RR) y tiene 6 campos:
 - *0a000001*: Los datos, en este caso una IP versión 4, 4 bytes, 0a=10, 00=0, 00=0, 01=1. Es decir, 10.0.0.1.  
   
 Si el servidor nos responde con varias IPs, tendremos varios registros con este formato uno detrás de otro y ANCOUNT valdrá el número de registros.  
+
+###### Extrayendo la IP de la respuesta con un script
+Leer la respuesta en hexadecimal a ojo sirve para aprender, pero no es nada práctico. Vamos a crear un comando que haga la consulta y nos escriba solo las IPs, ya convertidas al formato de siempre. Es el mismo comando de ncat de antes, al que le añadimos varias herramientas encadenadas con tuberías para ir transformando la respuesta paso a paso:  
+```bash
+(
+  printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01'
+  sleep 1
+) | ncat -u 8.8.8.8 53 |
+xxd -p -c 1000 |
+tr -d '\n' |
+sed 's/../& /g' |
+awk '
+function hex(s,  i,n,c) {
+  n=0
+  for (i=1; i<=length(s); i++) {
+    c=index("0123456789abcdef",tolower(substr(s,i,1)))-1
+    n=n*16+c
+  }
+  return n
+}
+{
+  for (i=1; i<=NF; i++) {
+    if ($(i)=="00" && $(i+1)=="04") {
+      printf "%d.%d.%d.%d\n",
+        hex($(i+2)),hex($(i+3)),hex($(i+4)),hex($(i+5))
+    }
+  }
+}'
+```  
+  
+Si lo ejecutas te escribirá una IP por línea. Una barra invertida o una tubería al final de una línea le indica a Bash que el comando continúa en la siguiente, por eso se puede escribir en varias líneas y queda mas legible. Vamos a explicar que hace cada parte. Para ir viendo como cambian los datos, imagina que 8.8.8.8 nos responde con los datos de example.com que vimos en el apartado de dig +trace (dos registros A, con el TTL de 300 segundos):  
+  
+- `( printf ...; sleep 1 ) | ncat -u 8.8.8.8 53`: Es lo que explicamos en el apartado Handcrafting. Envía la consulta y espera 1 segundo para dar tiempo a que llegue la respuesta. Lo que ncat recibe del servidor sale por su salida y entra por la tubería en el siguiente comando. Esos bytes en crudo no se pueden leer, asique el resto del comando se dedica a convertirlos.  
+  
+- `xxd -p -c 1000`: Ya conoces xxd, que convierte bytes en hexadecimal. Normalmente nos enseña la posición de cada línea y las letras a la derecha. Con *-p* (de plain, en español plano) nos da solo los bytes en hexadecimal, todos seguidos y sin nada mas. Y con *-c 1000* (columnas) indicamos que ponga hasta 1000 bytes en cada línea. Por defecto en modo plano pone 30 por línea y partiría la respuesta en varias líneas. Una respuesta DNS por UDP mide unos pocos cientos de bytes como mucho, asique con 1000 siempre sale entera en una línea. En nuestro ejemplo (61 bytes) sale esto:  
+```
+123481800001000200000000076578616d706c6503636f6d0000010001c00c000100010000012c0004ac4293f3c00c000100010000012c00046814179a
+```  
+  
+- `tr -d '\n'`: El comando *tr* (translate, en español traducir) cambia o borra caracteres. Con *-d* (delete, borrar) le decimos que borre todos los `\n`, que es como se escribe el salto de línea. Por si xxd hubiese partido la respuesta en varias líneas, y para quitar el salto de línea del final, así nos aseguramos de tener todo seguido en una única línea.  
+  
+- `sed 's/../& /g'`: *sed* sirve para buscar y reemplazar texto (lo tienes en el capítulo de comandos). El formato es `s/lo que busco/por lo que lo cambio/g`. Aquí lo que buscamos es `..`. El punto en las expresiones regulares (el lenguaje de patrones que utilizan sed, awk y grep) significa "cualquier carácter", asique `..` son dos caracteres cualesquiera, es decir, exactamente un byte escrito en hexadecimal. Lo que ponemos de reemplazo es `& ` (con un espacio detrás). El símbolo `&` significa "lo mismo que se ha encontrado". Es decir, cada byte lo cambiamos por el mismo byte seguido de un espacio. La `g` (global) hace que lo repita con todos los bytes de la línea y no solo con el primero. El resultado es:  
+```
+12 34 81 80 00 01 00 02 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01 c0 0c 00 01 00 01 00 00 01 2c 00 04 ac 42 93 f3 c0 0c 00 01 00 01 00 00 01 2c 00 04 68 14 17 9a 
+```  
+  
+- `awk '...'`: Y ahora lo mas importante. *awk* es un lenguaje de programación pensado para trabajar con texto (también lo tienes en el capítulo de comandos). Lo que le pasamos entre comillas simples es el programa. Awk lee el texto línea a línea y por cada una ejecuta el bloque entre llaves `{ ... }` que no tiene nombre (el que está debajo de la función). Además, awk parte cada línea en _campos_ separados por espacios, y puedes acceder a ellos con `$1` (el primero), `$2` (el segundo)... o con `$(i)` si el número está en una variable. `NF` (Number of Fields) es la cantidad de campos que tiene la línea. Aquí está la razón de haber puesto espacios entre cada byte con sed: ahora cada byte es un campo de awk, y `$1` es el 12, `$2` el 34, etc.  
+  
+    Nuestro programa tiene dos partes. La primera es una función llamada *hex* que convierte un número en hexadecimal (como "ac") a decimal (172):  
+    - `function hex(s,  i,n,c) {`: Define la función. Recibe el texto que queremos convertir en la variable `s`. Las otras tres (`i`, `n` y `c`) separadas por dos espacios son un truco de awk para tener variables que solo existen dentro de la función, asique no se mezclan con las de fuera.  
+    - `n=0`: En `n` iremos guardando el resultado, que empieza en 0.  
+    - `for (i=1; i<=length(s); i++) {`: Un bucle que recorre cada carácter del texto. `i` empieza en 1, se repite mientras `i` sea menor o igual a la longitud del texto (`length(s)`) y en cada vuelta `i` aumenta en 1 (`i++`).  
+    - `c=index("0123456789abcdef",tolower(substr(s,i,1)))-1`: Aquí se convierte un dígito hexadecimal en su valor. `substr(s,i,1)` coge 1 carácter del texto empezando en la posición `i`, `tolower` lo pasa a minúscula (por si viene como `AC`) e `index(a, b)` nos dice en que posición del texto `a` se encuentra `b`, empezando a contar en 1 (y 0 si no está). Si buscamos la letra "a" en "0123456789abcdef" está en la posición 11. Le restamos 1 para que cuadre con el valor real, ya que el primer carácter es el 0, y obtenemos 10, que es lo que vale la a en hexadecimal.  
+    - `n=n*16+c`: Es lo que vamos acumulando. Igual que cuando lees el número 25 con cifras decimales y piensas "2*10+5", en hexadecimal cada cifra vale 16 veces mas que la que tiene a su derecha. Para "ac": con la `a` hacemos 0*16+10 = 10, y con la `c` hacemos 10*16+12 = 172.  
+    - `return n`: Devuelve el resultado.  
+  
+    La segunda parte es el bloque principal, el que se ejecuta con la línea de bytes:  
+    - `for (i=1; i<=NF; i++) {`: Recorre todos los bytes de la respuesta, uno a uno, de izquierda a derecha.  
+    - `if ($(i)=="00" && $(i+1)=="04") {`: Pregunta si el byte actual vale 00 *y* (`&&`) el siguiente vale 04. Esto es lo que busca. Fíjate en el apartado de la Respuesta DNS: en cada registro de respuesta, justo antes de los datos hay 2 bytes con la longitud de esos datos. Cuando el registro es de tipo A los datos son una IPv4 que mide 4 bytes, asique lo que va justo antes es `00 04`. En el ejemplo encuentra esos dos bytes cuando `i` vale 40 (`... 2c 00 04 ac 42 93 f3`) y otra vez cuando vale 56.  
+    - `printf "%d.%d.%d.%d\n", hex($(i+2)),hex($(i+3)),hex($(i+4)),hex($(i+5))`: Detrás del `00 04` vienen los 4 bytes de la IP, que son los campos `i+2`, `i+3`, `i+4` e `i+5`. Se los pasamos uno a uno a nuestra función hex para convertirlos a decimal. El printf de awk funciona como el de Bash: `%d` se reemplaza por un número decimal, y `\n` es el salto de línea. La coma al final de la línea sirve para poder escribir la instrucción en 2 líneas.  
+  
+Con nuestro ejemplo el resultado es:  
+```
+172.66.147.243
+104.20.23.154
+```  
+  
+Con `ac`=172, `42`=66, `93`=147 y `f3`=243 para la primera IP y `68`=104, `14`=20, `17`=23 y `9a`=154 para la segunda. Fíjate que es la misma respuesta que habíamos visto en el dig +trace. Si quieres probarlo contra tu propio servidor del final del capítulo, cambia el nombre de la consulta por `\x07ejemplo\x04test` y el destino de ncat por `127.0.0.1 5300`, y debe imprimir `10.0.0.1`.  
+  
+Este script es un atajo. Funciona muy bien para aprender y para hacer pruebas rápidas, pero no es un lector DNS de verdad. No sigue la estructura del mensaje (cabecera, pregunta, respuestas...) sino que busca el patrón `00 04` por toda la respuesta, y ese patrón podría aparecer por casualidad en otro sitio. Por ejemplo, si el TTL fuese 1024 (que en bytes es `00 00 04 00`) se encontraría un `00 04` que no es una longitud, y el script escribiría una IP inventada. Lo mismo si una IP contiene un 0 seguido de un 4. Además, solo entiende registros A (IPv4), para uno AAAA la longitud sería `00 10` (16 bytes). Un programa serio recorrería el mensaje campo por campo, igual que hace nuestro servidor de Python al final del capítulo.  
 
 ###### Códigos de respuesta
 El código de respuesta (RCODE) ocupa los últimos 4 bits de las flags. Los mas comunes son:  
@@ -4695,10 +4771,10 @@ Igual que HTTP tiene su versión segura HTTPS, DNS también la tiene. Recuerda q
   
 Podemos probar DoT con ncat y la flag --ssl que ya vimos en el capítulo de HTTP, que le dice que establezca el tunel cifrado. Hay dos diferencias con lo que hicimos con UDP. La primera es que ahora utilizamos TCP (que es lo que necesita TLS), asique ya no ponemos la flag -u. La segunda es que TCP no envía paquetes sueltos, sino un flujo continuo de bytes sin ninguna separación entre un mensaje y el siguiente, asique el mensaje DNS debe llevar delante 2 bytes que indican cuanto mide para que el servidor sepa donde acaba. Nuestra consulta mide 29 bytes, que en hexadecimal es 1d, asique le ponemos delante `\x00\x1d`:  
 ```bash
-printf '\x00\x1d\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | ncat --ssl -i 2 1.1.1.1 853 | xxd
+(printf '\x00\x1d\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01'; sleep 1) | ncat --ssl -i 2 1.1.1.1 853 | xxd
 ```  
   
-La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
+Fíjate que utilizamos el mismo truco del paréntesis con sleep, para que ncat no se cierre antes de terminar de montar el tunel TLS y recibir la respuesta. Esta vez sí añadimos *-i 2*: con TCP el servidor puede mantener la conexión abierta después de responder, y con esto ncat termina si pasan 2 segundos sin recibir nada. La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
   
 Para probar DoH lo mas sencillo es utilizar curl. Algunos servidores DNS tienen una API en formato JSON que nos devuelve la respuesta legible. Una API es una forma que tiene un servicio de ofrecer sus funciones a otros programas mediante peticiones, y JSON es un formato de texto para organizar datos, con pares de nombre y valor entre llaves:  
 ```bash
@@ -4866,9 +4942,9 @@ dig +noedns @127.0.0.1 -p 5300 termux.test TXT
   
 El segundo comando debe devolverte solo `10.0.0.1` y el tercero el texto "Hola desde mi servidor DNS". En la sesión donde está el servidor verás como va apareciendo `Consulta: ejemplo.test tipo 1` cada vez que le preguntas algo.  
   
-Ahora con ncat, construyendo la consulta a mano. Primero para un dominio que sí conoce, ejemplo.test (esta es la que explicamos en el apartado de la respuesta):  
+Ahora con ncat, construyendo la consulta a mano. Recuerda que utilizamos los paréntesis con sleep para que ncat espere la respuesta. Primero para un dominio que sí conoce, ejemplo.test (esta es la que explicamos en el apartado de la respuesta):  
 ```bash
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x01\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x01\x00\x01'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
 ```  
   
 La respuesta es:  
@@ -4880,31 +4956,31 @@ La respuesta es:
   
 Es exactamente lo que vimos en el apartado Respuesta DNS. Si en lugar de ejemplo.test preguntamos por un dominio que no conoce, noexiste.test (8 letras, por eso empieza por 08):  
 ```bash
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x08noexiste\x04test\x00\x00\x01\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x08noexiste\x04test\x00\x00\x01\x00\x01'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
 ```  
   
 Fíjate en la cabecera de la respuesta: `1234 8503 0001 0000 ...`. Las flags acaban en 3, que es NXDOMAIN, y el número de respuestas es 0.  
   
 Y si preguntamos por un tipo que ese dominio no tiene, por ejemplo el registro MX (tipo 15, 000f en hexadecimal) de ejemplo.test:  
 ```bash
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x0f\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejemplo\x04test\x00\x00\x0f\x00\x01'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
 ```  
   
 Aquí las flags son `8500`, el RCODE vale 0 (NOERROR) pero tampoco hay respuestas. Esta es la diferencia que hablamos antes: el dominio existe (NOERROR) pero no tiene ese tipo de registro. Con dig lo verás como `status: NOERROR` y `ANSWER: 0`.  
   
 Para el tipo TXT (tipo 16, 0010 en hexadecimal) de termux.test:  
 ```bash
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x06termux\x04test\x00\x00\x10\x00\x01' | ncat -u -i 1 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x06termux\x04test\x00\x00\x10\x00\x01'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
 ```  
   
 En la columna de la derecha de xxd verás el texto "Hola desde mi servidor DNS". Los registros TXT empiezan con un byte que indica la longitud del texto.  
   
 Ahora vamos a hacer lo que se hace en las pruebas de seguridad (esto sí puedes hacerlo, porque es tu propio servidor). Se llama _fuzzing_ y consiste en enviar a un programa datos incorrectos, incompletos o aleatorios para ver si se rompe, se bloquea o se comporta de forma extraña. Vamos a enviarle un texto cualquiera, una consulta cortada a la mitad, una etiqueta con una longitud imposible (el byte `\xc8` es 200 y las etiquetas no pueden pasar de 63) y 40 bytes aleatorios. Para generarlos usamos `head -c 40 /dev/urandom`: /dev/urandom es un archivo especial de Linux que nunca se acaba y que da bytes aleatorios cada vez que lo lees, y `head -c 40` coge los 40 primeros:  
 ```bash
-echo 'hola' | ncat -u -i 1 127.0.0.1 5300 | xxd
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejem' | ncat -u -i 1 127.0.0.1 5300 | xxd
-printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\xc8aaa' | ncat -u -i 1 127.0.0.1 5300 | xxd
-head -c 40 /dev/urandom | ncat -u -i 1 127.0.0.1 5300 | xxd
+(echo 'hola'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07ejem'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
+(printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\xc8aaa'; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
+(head -c 40 /dev/urandom; sleep 1) | ncat -u 127.0.0.1 5300 | xxd
 ```  
   
 En el primero no obtienes ninguna respuesta, porque ni siquiera llega a los 12 bytes de una cabecera y el servidor lo ignora. En el segundo y el tercero responde con `1234 8101 ...` que es FORMERR (RCODE 1, consulta mal formada). En el último depende de los bytes que salgan, puede no responder o responder con un RCODE 4 (NOTIMP). Lo importante es que después de todo esto, el servidor sigue vivo y respondiendo a las consultas normales. Si no fuese así, alguien podría dejarlo fuera de servicio enviándole un solo paquete (eso se conoce como _denegación de servicio_, DoS). Compruébalo volviendo a preguntar por ejemplo.test con dig.  
@@ -4920,6 +4996,11 @@ Para terminar, un resumen de por qué DNS importa tanto en seguridad. Mas adelan
 - *Privacidad*: Tus consultas DNS dicen a donde te conectas. Quien administra el resolver que utilizas (tu operadora, Google, Cloudflare...) puede ver todos los dominios que visitas aunque luego uses HTTPS. Es lo que solucionan DoT y DoH, aunque entonces es el servidor DNS que elijas quien los ve.  
   
 En el Capítulo 74: Dig veremos mucho mas a fondo esta herramienta y como se utiliza en auditorías.  
+
+[Tabla de Contenidos](#tabla-de-contenidos)
+
+----
+
 
 [Tabla de Contenidos](#tabla-de-contenidos)
 
