@@ -11,3 +11,4 @@
 - Añadir mas imágenes
 - Añadir páginas xon scripts útiles
 - Testear SCP
+- Añadir barra de lenguajes y traducción a Inglés, Ruso, Chino.

@@ -4505,9 +4505,9 @@ El código de respuesta (RCODE) ocupa los últimos 4 bits de las flags. Los mas 
   
 - *2 SERVFAIL*: El servidor ha tenido un fallo al intentar resolver la consulta. Suele ocurrir cuando el servidor autoritativo del dominio no responde o está mal configurado.  
   
-- *3 NXDOMAIN*: Ese dominio no existe (Non-eXistent Domain). Es el equivalente DNS al 404 de HTTP.  
+- *3 NXDOMAIN*: Ese dominio no existe (Non-eXistent Domain). Es el equivalente DNS al error 404 (Not Found, en español No Encontrado) de HTTP que sale cuando buscas algo en una web que el servidor no encuentra/no existe.  
   
-- *4 NOTIMP*: El servidor no ha implementado ese tipo de consulta (Not Implemented). Es como el 501 de HTTP.  
+- *4 NOTIMP*: El servidor no ha implementado ese tipo de consulta (Not Implemented, en español Sin Implementar). Es como el 501 de HTTP.  
   
 - *5 REFUSED*: El servidor se niega a responder, por ejemplo porque no atiende consultas de gente de fuera de su red.  
   
@@ -4527,8 +4527,7 @@ Y fíjate en que pone `status: NXDOMAIN`. Con la ayuda de dig vamos a ver la res
 ;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
 ;; WARNING: recursion requested but not available
 
-;; QUESTION SECTION:
-;ejemplo.test.			IN	A
+;; QUESTION SECTION;ejemplo.test.			IN	A
 
 ;; ANSWER SECTION:
 ejemplo.test.		60	IN	A	10.0.0.1
@@ -4539,7 +4538,7 @@ ejemplo.test.		60	IN	A	10.0.0.1
 ;; MSG SIZE  rcvd: 46
 ```  
   
-(El número de versión, el id y la fecha serán distintos en tu terminal.) Si comparas con lo que hemos visto en hexadecimal, todo cuadra: `qr aa rd` son las flags activas, `status: NOERROR` es el RCODE, `ANSWER: 1` es ANCOUNT, el 60 es el TTL y el 46 de MSG SIZE son los bytes que ocupa el mensaje. El aviso *recursion requested but not available* nos lo da porque nuestra consulta llevaba el bit RD activado y la respuesta no lleva el RA, es decir, le pedimos que buscara por nosotros pero nos avisa que no sabe hacerlo, y es normal en servidores autoritativos. Las otras dos opciones que utilizamos son `-p 5300`, que indica el puerto al que enviar la consulta (porque no es el 53 de siempre), y `+noedns`, que explicamos mas abajo cuando lo utilicemos.  
+(El número de versión, el id y la fecha serán distintos en tu terminal.) Si comparas con lo que hemos visto en hexadecimal, todo cuadra: `qr aa rd` son las flags activas, `status: NOERROR` es el RCODE, `ANSWER: 1` es ANCOUNT, el 60 es el TTL y el 46 de MSG SIZE son los bytes que ocupa el mensaje. El aviso *recursion requested but not available* nos lo da porque nuestra consulta llevaba el bit RD activado y la respuesta no lleva el RA, es decir, le pedimos que buscara por nosotros pero nos avisa que no sabe hacerlo, y es normal en servidores autoritativos. Las otras dos opciones que utilizamos son `-p 5300`, que indica el puerto al que enviar la consulta (no es el 53 de siempre porque si te fijas no estamos preguntando al DNS de Google con ip 8.8.8.8. Le preguntamos a un servidor local __nuestro__, mas abajo lo vemos en detalle), y `+noedns`.
 
 ##### Siguiendo el recorrido con dig +trace
 Ahora que conoces los registros DNS ya puedes ver en directo el recorrido de 7 pasos que explicamos al principio del capítulo. El argumento *+trace* le dice a dig que no le pregunte la respuesta a un resolver, sino que haga él mismo el trabajo de un resolver: empezar por los servidores raíz e ir preguntando de uno en uno hasta llegar al que sabe la respuesta.  
@@ -4630,7 +4629,7 @@ Esta línea dice "los servidores de nombres (NS) del dominio example.com son her
 ```  
 El nombre es simplemente un punto. Es la raíz de DNS de la que hablamos antes, el punto final de todos los dominios. Aquí dig pregunta "quienes son los servidores de nombres de la raíz?" y obtiene los 13 (de a.root-servers.net a m.root-servers.net) que ya conoces. El TTL es 518400, que son 6 días. Cambian tan poco que se pueden guardar mucho tiempo.  
   
-Fíjate en que este primer bloque *no* lo responde un servidor raíz sino 1.1.1.1. Es el resolver que tenía configurado esa máquina en su resolv.conf. dig necesita saber por donde empezar y se lo pregunta a tu resolver normal. A partir de aquí ya no vuelve a utilizarlo, y empieza a preguntar él directamente a los servidores raíz, como un resolver.  
+Fíjate en que este primer bloque *no* lo responde un servidor raíz sino 1.1.1.1. Es el resolver que tenía configurado mi Smartphone/sistema en su archivo resolv.conf. dig necesita saber por donde empezar y se lo pregunta a tu resolver normal. A partir de aquí ya no vuelve a utilizarlo, y empieza a preguntar él directamente a los servidores raíz, como un resolver.  
 
 ###### Bloque 2: los servidores del TLD .com
 ```
@@ -4676,7 +4675,7 @@ Mas errores de IPv6, esta vez con las direcciones de los servidores de Cloudflar
   
 Fíjate en el TTL: 300 segundos (5 minutos). Es el tiempo que se puede guardar en caché la IP, mucho menos que los 2 días de los NS o los 6 días de la raíz. Los registros que cambian mas a menudo llevan TTL bajos, y los que casi nunca cambian, altos. Y esto hace que se pueda cambiar la IP de un dominio y que se vea en poco tiempo, pero cambiar de servidores de nombres tarde mucho mas en verse.  
   
-Si sumas los tiempos de las 4 líneas Received (140 + 88 + 100 + 60 ms) tienes unos 0,4 segundos, que es lo que costaría la resolución sin caché. Con caché es instantáneo, ya que solo se pregunta al resolver, y por eso funcionan tan bien.  
+Si sumas los tiempos de las 4 líneas Received (140 + 88 + 100 + 60 ms) tienes unos 0,4 segundos, que es lo que costaría la resolución sin caché. Con caché es instantáneo, ya que solo se pregunta al resolver.
 
 ###### DNSSEC: los registros DS y RRSIG
 Habrás visto que además de lo que preguntamos, salen unas líneas larguísimas de letras y números sin sentido. Son del sistema de seguridad *DNSSEC* (DNS Security Extensions, en español extensiones de seguridad de DNS). Dig +trace las pide automáticamente, por eso aparecen.  
@@ -4693,9 +4692,9 @@ DNSSEC soluciona esto firmando digitalmente las respuestas, de forma que se pued
     - `20261202043643` y `20261130023643`: Hasta cuando y desde cuando es válida la firma (primero la fecha de caducidad y después la de inicio), en formato AñoMesDíaHoraMinutoSegundo y en hora UTC (hora universal, la misma en todo el mundo, sin zonas horarias). En este caso desde el 30 de noviembre de 2026 a las 02:36:43 hasta el 2 de diciembre de 2026 a las 04:36:43. Las firmas caducan y hay que renovarlas constantemente.  
     - `34505`: El _key tag_ (identificador de la clave) con la que se ha firmado. Un dominio puede tener varias claves y así se sabe cual hay que utilizar para comprobar la firma.  
     - `example.com.`: El dominio que ha firmado (el _signer_). Fíjate en que el DS de .com lo firma `.` y el de example.com lo firma `com.` (las líneas RRSIG DS), porque cada zona firma lo que delega a la zona de abajo.  
-    - Lo último es la firma en sí, escrita en *base64*. Base64 es una forma de escribir bytes cualquiera utilizando solo letras, números y los símbolos + / =, para poder mostrarlos como texto (en el capítulo de comandos tienes el comando base64 para codificar y decodificar).  
+    - Lo último es la firma en sí, escrita en *base64*. Base64 es una forma de escribir bytes utilizando solo letras, números y los símbolos + / =, para poder mostrarlos como texto (en el capítulo de comandos tienes el comando base64 para codificar y decodificar). Igual que usamos Hexadecimal (Base16) con ```xxd``` para ver los bytes, los servidores y clientes usan Base64 cuando quieren pasarse Base64 entre sí. El motivo por el que lo usan, es para no mezclar los bytes de la petición con los bytes de lo que te quieren enviar en binario, en este caso nos quieren enviar una firma binaria. Si la enviasen en binario sin Base64, herramientas como dig no sabrían diferenciar la petición de la firma y te mostraría la respuesta cortada (__este es solo uno de los muchos problemas que podrían suceder__).   
   
-- *DS* (Delegation Signer): Es el enlace entre una zona y la de abajo. Contiene un _hash_ de la clave pública de la zona hija. Un hash es un "resumen" de un dato: de cualquier cosa, grande o pequeña, sale siempre un código de longitud fija; si el dato cambia aunque sea un poco el código cambia por completo, y a partir del código es imposible recuperar el dato original (en el capítulo de comandos tienes los comandos para sacar el hash de un archivo). En `com. IN DS 19718 13 2 8ACBB0CD...` 19718 es el key tag de la clave de .com, 13 el algoritmo de esa clave, 2 indica que el hash se ha calculado con SHA-256 (uno de los algoritmos que calculan hashes, lo puedes calcular con el comando shasum -a 256 que viene en el capítulo de comandos) y lo último es el hash en hexadecimal. Es decir, la raíz dice "la clave legítima de .com es la que da este hash", y como además firma esa afirmación (RRSIG DS 8 1 ...), puedes confiar en ello si confías en la raíz. Lo mismo hace .com para example.com (`example.com. IN DS 2371 13 2 ...`) y por último example.com firma sus propios registros A.  
+- *DS* (Delegation Signer en español Encargado de Firmar): Es el enlace entre una zona y la de abajo. Contiene un _hash_ de la clave pública de la zona hija. Un hash es un "resumen de una operación matemática que no se puede revertir, puedes buscar (md5 en wikipedia)[https://es.wikipedia.org/wiki/MD5] si quieres ver uno sencillo" de un dato: de cualquier cosa, grande o pequeña, sale siempre un código de longitud fija; si el dato cambia aunque sea un poco el código cambia por completo, y a partir del código es imposible recuperar el dato original (en el capítulo de comandos tienes los comandos para sacar el hash de un archivo). En `com. IN DS 19718 13 2 8ACBB0CD...` 19718 es el key tag de la clave de .com, 13 el algoritmo de esa clave, 2 indica que el hash se ha calculado con SHA-256 (uno de los algoritmos que calculan hashes, lo puedes calcular con el comando shasum -a 256 que viene en el capítulo de comandos) y lo último es el hash en hexadecimal. Es decir, la raíz dice "la clave legítima de .com es la que da este hash", y como además firma esa afirmación (RRSIG DS 8 1 ...), puedes confiar en ello si confías en la raíz. Lo mismo hace .com para example.com (`example.com. IN DS 2371 13 2 ...`) y por último example.com firma sus propios registros A.  
   
 Eso se conoce como _cadena de confianza_: raíz → com → example.com. Un resolver que valida DNSSEC va comprobando eslabón por eslabón, y si algo no cuadra devuelve error en lugar de darte datos que podrían ser falsos. *Ojo*, dig no valida nada, solo te enseña las firmas. Es el resolver (por ejemplo 1.1.1.1) el que lo hace.  
 
