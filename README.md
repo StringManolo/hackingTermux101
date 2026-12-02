@@ -5018,8 +5018,53 @@ dig +noedns @127.0.0.1 -p 5300 ejemplo.test
 dig +noedns @127.0.0.1 -p 5300 ejemplo.test +short
 dig +noedns @127.0.0.1 -p 5300 termux.test TXT
 ```  
-  
-El segundo comando debe devolverte solo `10.0.0.1` y el tercero el texto "Hola desde mi servidor DNS". En la sesión donde está el servidor verás como va apareciendo `Consulta: ejemplo.test tipo 1` cada vez que le preguntas algo.  
+ 
+Verás respectivamente:
+```bash
+; <<>> DiG 9.20.30-1~deb13u1-Debian <<>> +noedns @127.0.0.1 -p 5300 ejemplo.test
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 57556
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+;; WARNING: recursion requested but not available
+
+;; QUESTION SECTION:
+;ejemplo.test.                  IN      A
+                                                                                          ;; ANSWER SECTION:
+ejemplo.test.           60      IN      A       10.0.0.1
+
+;; Query time: 4 msec
+;; SERVER: 127.0.0.1#5300(127.0.0.1) (UDP)
+;; WHEN: Wed Dec 02 11:05:21 UTC 2026
+;; MSG SIZE  rcvd: 46
+```
+
+```bash
+10.0.0.1
+```
+
+```bash
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53511
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+;; WARNING: recursion requested but not available
+
+;; QUESTION SECTION:
+;termux.test.                   IN      TXT
+
+;; ANSWER SECTION:
+termux.test.            60      IN      TXT     "Hola desde mi servidor DNS"
+
+;; Query time: 4 msec
+;; SERVER: 127.0.0.1#5300(127.0.0.1) (UDP)
+;; WHEN: Wed Dec 02 11:05:55 UTC 2026
+;; MSG SIZE  rcvd: 68
+```
+
+El segundo comando debe devolverte solo `10.0.0.1` (porque le añadimos la flag +short) y el tercero el texto "Hola desde mi servidor DNS". En la sesión donde está el servidor verás como va apareciendo `Consulta: ejemplo.test tipo 1` cada vez que le preguntas algo.  
   
 Ahora con ncat, construyendo la consulta a mano. Recuerda que utilizamos los paréntesis con sleep para que ncat espere la respuesta. Primero para un dominio que sí conoce, ejemplo.test (esta es la que explicamos en el apartado de la respuesta):  
 ```bash
@@ -5075,16 +5120,6 @@ Para terminar, un resumen de por qué DNS importa tanto en seguridad. Mas adelan
 - *Privacidad*: Tus consultas DNS dicen a donde te conectas. Quien administra el resolver que utilizas (tu operadora, Google, Cloudflare...) puede ver todos los dominios que visitas aunque luego uses HTTPS. Es lo que solucionan DoT y DoH, aunque entonces es el servidor DNS que elijas quien los ve.  
   
 En el Capítulo 74: Dig veremos mucho mas a fondo esta herramienta y como se utiliza en auditorías.  
-
-[Tabla de Contenidos](#tabla-de-contenidos)
-
-----
-
-
-[Tabla de Contenidos](#tabla-de-contenidos)
-
-----
-
 
 [Tabla de Contenidos](#tabla-de-contenidos)
 
