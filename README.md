@@ -4789,7 +4789,7 @@ Podemos probar DoT con ncat y la flag --ssl que ya vimos en el capítulo de HTTP
   
 Fíjate que utilizamos el mismo truco del paréntesis con sleep, para que ncat no se cierre antes de terminar de montar el tunel TLS y recibir la respuesta. Necesitamos añadir *-i 2*: ya que con TCP el servidor puede mantener la conexión abierta después de responder, y con esto ncat termina si pasan 2 segundos sin recibir nada. La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
  
-> Si añades -v como flag al comando de ncat, verás mas información ue te confirma que te estás contectando a Cloudflare con conexión cifrada. Verás algo como:
+> Si añades -v como flag al comando de ncat, verás mas información que te confirma que te estás contectando a Cloudflare con conexión cifrada. Verás algo como:
 ```bash
 Ncat: Version 7.95 ( https://nmap.org/ncat )
 Ncat: SSL connection to 1.1.1.1:853. Cloudflare, Inc.
