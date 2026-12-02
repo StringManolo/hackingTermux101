@@ -4713,14 +4713,22 @@ dig -4 +norecurse @elliott.ns.cloudflare.com example.com
 ```  
 Esta vez sí tendrás `ANSWER: 2` y en las flags aparecerá `aa` (Authoritative Answer), que como vimos antes indica que quien responde es el servidor oficial. Esa es la IP de verdad.  
   
-*IMPORTANTE*: Son 3 consultas normales a servidores públicos, sin problema. Pero igual que con lo anterior, no hagas bucles ni consultas masivas contra los servidores raíz ni los de TLD. No es tu servidor y no es para eso.  
-
 ##### Caché y TTL
 Ya hemos hablado del TTL. Si le preguntas varias veces seguidas a un resolver público por el mismo dominio, verás como el número de la segunda columna (el TTL) va bajando, porque ese resolver tiene la respuesta guardada en su caché y te dice cuanto tiempo le queda de validez. Para verlo vamos a repetir la consulta 3 veces con una pausa de 5 segundos entre cada una:  
 ```bash
 for i in 1 2 3; do dig @8.8.8.8 example.com +noall +answer; sleep 5; done
 ```  
   
+Podrías ver algo como:
+```bash
+example.com.            300     IN      A       104.20.23.154
+example.com.            300     IN      A       172.66.147.243
+example.com.            298     IN      A       104.20.23.154
+example.com.            398     IN      A       172.66.147.243
+example.com.            295     IN      A       172.66.147.243
+example.com.            295     IN      A       104.20.23.154
+```
+
 Vamos a explicar el comando. `for i in 1 2 3; do ...; done` es un bucle de Bash, repite lo que hay entre `do` y `done` una vez por cada valor de la lista (1, 2 y 3). `sleep 5` hace que el terminal espere 5 segundos. Y *+noall +answer* le dice a dig que no muestre nada excepto la sección de respuestas (+noall apaga todo y +answer enciende solo las respuestas).  
   
 Cuando el TTL llega a 0 el resolver vuelve a preguntar al servidor autoritativo y el contador vuelve a subir. Algunos resolvers públicos están formados por muchas máquinas y cada una tiene su caché, asique es posible que veas saltos raros en los números. Es normal.  
@@ -4779,8 +4787,74 @@ Podemos probar DoT con ncat y la flag --ssl que ya vimos en el capítulo de HTTP
 (printf '\x00\x1d\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01'; sleep 1) | ncat --ssl -i 2 1.1.1.1 853 | xxd
 ```  
   
-Fíjate que utilizamos el mismo truco del paréntesis con sleep, para que ncat no se cierre antes de terminar de montar el tunel TLS y recibir la respuesta. Esta vez sí añadimos *-i 2*: con TCP el servidor puede mantener la conexión abierta después de responder, y con esto ncat termina si pasan 2 segundos sin recibir nada. La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
-  
+Fíjate que utilizamos el mismo truco del paréntesis con sleep, para que ncat no se cierre antes de terminar de montar el tunel TLS y recibir la respuesta. Necesitamos añadir *-i 2*: ya que con TCP el servidor puede mantener la conexión abierta después de responder, y con esto ncat termina si pasan 2 segundos sin recibir nada. La respuesta también empieza por 2 bytes con la longitud y tras ellos viene el mensaje DNS con la misma estructura que ya conoces. Si ves en el resultado el mismo ID 1234 y la flag 8180, ha funcionado.  
+ 
+> Si añades -v como flag al comando de ncat, verás mas información ue te confirma que te estás contectando a Cloudflare con conexión cifrada. Verás algo como:
+```bash
+Ncat: Version 7.95 ( https://nmap.org/ncat )
+Ncat: SSL connection to 1.1.1.1:853. Cloudflare, Inc.
+Ncat: SHA-1 fingerprint: F886 3501 7260 D40B 9EB4 17BE E737 3791 1B63 0E59
+00000000: 003d 1234 8180 0001 0002 0000 0000 0765  .=.4...........e
+00000010: 7861 6d70 6c65 0363 6f6d 0000 0100 01c0  xample.com......
+00000020: 0c00 0100 0100 0001 1000 0468 1417 9ac0  ...........h....
+00000030: 0c00 0100 0100 0001 1000 04ac 4293 f3    ............B..
+Ncat: Idle timeout expired (1000 ms).
+```
+
+> Cuantas mas v añadas al comando, mas detallada será la información que muestre ncat, por ejemplo con 2 v tal que ```(printf '\x00\x1d\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01'; sleep 1) | ncat --ssl -i 1 1.1.1.1 853 -vv | xxd``` verás:
+```
+Ncat: Version 7.95 ( https://nmap.org/ncat )
+NCAT DEBUG: Using system default trusted CA certificates and those in /etc/ssl/certs/ca-certificates.crt.
+NCAT DEBUG: Not doing certificate verification.
+libnsock nsock_iod_new2(): nsock_iod_new (IOD #1)
+libnsock nsock_connect_ssl(): SSL connection requested to 1.1.1.1:853/tcp (IOD #1) EID 9
+libnsock nsock_trace_handler_callback(): Callback: SSL-CONNECT SUCCESS for EID 9 [1.1.1.1:853]
+Ncat: SSL connection to 1.1.1.1:853. Cloudflare, Inc.
+Ncat: SHA-1 fingerprint: F886 3501 7260 D40B 9EB4 17BE E737 3791 1B63 0E59
+libnsock nsock_iod_new2(): nsock_iod_new (IOD #2)
+libnsock nsock_read(): Read request from IOD #1 [1.1.1.1:853] (timeout: -1ms) EID 18
+libnsock nsock_readbytes(): Read request for 0 bytes from IOD #2 [peer unspecified] EID 26
+libnsock nsock_timer_create(): Timer created - 1000ms from now.  EID 36
+libnsock nsock_trace_handler_callback(): Callback: READ SUCCESS for EID 26 [peer unspecified] (31 bytes): ...4...........example.com.....
+libnsock nsock_write(): Write request for 31 bytes to IOD #1 EID 43 [1.1.1.1:853]
+libnsock nsock_event_cancel(): Event #36 (type TIMER) cancelled
+libnsock nevent_delete(): nevent_delete on event #36 (type TIMER)
+libnsock nsock_timer_create(): Timer created - 1000ms from now.  EID 52
+libnsock nsock_trace_handler_callback(): Callback: WRITE SUCCESS for EID 43 [1.1.1.1:853]
+libnsock nsock_readbytes(): Read request for 0 bytes from IOD #2 [peer unspecified] EID 58
+libnsock nsock_trace_handler_callback(): Callback: READ SUCCESS for EID 18 [1.1.1.1:853] (63 bytes): .=.4...........example.com..............#..h............#...B..
+libnsock nsock_readbytes(): Read request for 0 bytes from IOD #1 [1.1.1.1:853] EID 66
+libnsock nsock_event_cancel(): Event #52 (type TIMER) cancelled
+libnsock nevent_delete(): nevent_delete on event #52 (type TIMER)
+libnsock nsock_timer_create(): Timer created - 1000ms from now.  EID 76
+00000000: 003d 1234 8180 0001 0002 0000 0000 0765  .=.4...........e
+00000010: 7861 6d70 6c65 0363 6f6d 0000 0100 01c0  xample.com......
+00000020: 0c00 0100 0100 0000 2300 0468 1417 9ac0  ........#..h....
+libnsock nsock_trace_handler_callback(): Callback: READ EOF for EID 58 [peer unspecified]
+libnsock nsock_trace_handler_callback(): Callback: READ EOF for EID 66 [1.1.1.1:853]
+00000030: 0c00 0100 0100 0000 2300 04ac 4293 f3    ........#...B..
+libnsock nsock_trace_handler_callback(): Callback: TIMER SUCCESS for EID 76
+Ncat: Idle timeout expired (1000 ms).
+```
+
+> Si añades 4v, verás también información de los certificados TLS de Cloudflare tal que:
+```
+Ncat: Subject: C=US, ST=Texas, L=Houston, O=SSL Corporation, CN=SSL.com Root Certification Authority ECC
+Ncat: Issuer: C=US, ST=Texas, L=Houston, O=SSL Corporation, CN=SSL.com Root Certification Authority ECC
+Ncat: SHA-1 fingerprint: C319 7C39 24E6 54AF 1BC4 AB20 957A E2C3 0E13 026A
+Ncat: Subject: C=US, ST=Texas, L=Houston, O=SSL Corp, CN=SSL.com SSL Intermediate CA ECC R2
+Ncat: Issuer: C=US, ST=Texas, L=Houston, O=SSL Corporation, CN=SSL.com Root Certification Authority ECC
+Ncat: SHA-1 fingerprint: 9219 612E 901C 4904 F983 5EE8 C2AD D54F F0B7 97FD
+Ncat: Subject: C=US, ST=California, L=San Francisco, O=Cloudflare, Inc., CN=cloudflare-dns.com
+Ncat: Issuer: C=US, ST=Texas, L=Houston, O=SSL Corp, CN=SSL.com SSL Intermediate CA ECC R2
+Ncat: SHA-1 fingerprint: F886 3501 7260 D40B 9EB4 17BE E737 3791 1B63 0E59
+libnsock nsock_trace_handler_callback(): Callback: SSL-CONNECT SUCCESS for EID 9 [1.1.1.1:853]
+Ncat: SSL connection to 1.1.1.1:853. Cloudflare, Inc.
+Ncat: SHA-1 fingerprint: F886 3501 7260 D40B 9EB4 17BE E737 3791 1B63 0E59
+```
+
+Si te fijas en los certificados anteriores, verás que los certificados de Root los emite la empresa SSL.com basada en el estado de Texas de US (United States, en español Estados Unidos). Si miras los de Cloudflare podrás ver que su CN (Common Name, en español Nombre Común) es cloudflare-dns.com, es decir, cuando escribimos la IP 1.1.1.1 para preguntarle por los DNS del dominio example.com, estamos hablando con los servidores detrás del dominio cloudflare-dns.com. Puedes probar remplazando 1.1.1.1 por 8.8.4.4 y verás el nombre de otra de las empresas que ofrece el servicio DNS.
+
 Para probar DoH lo mas sencillo es utilizar curl. Algunos servidores DNS tienen una API en formato JSON que nos devuelve la respuesta legible. Una API es una forma que tiene un servicio de ofrecer sus funciones a otros programas mediante peticiones, y JSON es un formato de texto para organizar datos, con pares de nombre y valor entre llaves:  
 ```bash
 curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=example.com&type=A'
