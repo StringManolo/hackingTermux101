@@ -4453,7 +4453,7 @@ function hex(s,  i,n,c) {
 }'
 ```  
 
-> A continuación se explica el código, si no te interesa saber como funciona el código, salta a la parte de las IP pinchando aquí, que es la respuesta de este comando. 
+> A continuación se explica el código, si no te interesa saber como funciona el código, salta a la parte de las IP [pinchando aquí](#con-nuestro-ejemplo-el-resultado-es), que es la respuesta de este comando. En resumen, el código convierte los bytes binarios de la respuesta a hexadecimal y los filtra de forma rápida para extraer las IP que hay dentro.
   
 Si lo ejecutas te escribirá una IP por línea. Una barra invertida o una tubería al final de una línea le indica a Bash que el comando continúa en la siguiente, por eso se puede escribir en varias líneas y queda mas legible. Vamos a explicar que hace cada parte. Para ir viendo como cambian los datos, imagina que 8.8.8.8 nos responde con los datos de example.com que vimos en el apartado de dig +trace (dos registros A, con el TTL de 300 segundos):  
   
