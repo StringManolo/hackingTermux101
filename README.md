@@ -4364,7 +4364,7 @@ Fíjate que no hace falta pasar las letras a hexadecimal, podemos mezclar bytes 
   
 Es exactamente el mensaje de antes, 29 bytes. En la columna de la izquierda xxd pone la posición (cuantos bytes lleva), en el centro los bytes en hexadecimal y a la derecha la misma información como texto, donde pone un punto para los bytes que no son letras. Ahí puedes leer example.com.  
   
-Ahora en vez de mandarle el printf a xxd para verlo nosotros, se lo mandamos a ncat, para que lo envie por internet al servidor DNS de Google. Y la respuesta de printf la procesamos con ```xxd``` para poder leerla (ya que responde en binario), puedes probar a quitar ```| xdd``` del final del comando si quieres ver por ti mismo el motivo por el que lo añadimos.  
+Ahora en vez de mandarle el printf a xxd para verlo nosotros, se lo mandamos a ncat, para que lo envie por internet al servidor DNS de Google. Y la respuesta DNS de Google la procesamos con ```xxd``` para poder leerla (ya que responde en binario), puedes probar a quitar ```| xdd``` del final del comando si quieres ver por ti mismo el motivo por el que lo añadimos.  
  Tambien necesitamos añadirle el comando sleep, dado que algunas versiones de ncat se suelen cerar automáticamente tras enviar la petición, por tanto se cierran antes de recibir la respuesta DNS completa. 
 
 > Como printf y sleep son dos comandos y necesitamos que la salida de los dos vaya junta a ncat, los metemos entre paréntesis. Los paréntesis agrupan varios comandos en uno solo (se ejecutan en una _subshell_, un Bash secundario) y lo que escriben todos ellos viaja por la tubería como si fuese la salida de un único comando:  
