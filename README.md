@@ -4347,7 +4347,11 @@ host example.com
 nslookup example.com
 ```  
   
-Todos estos programas construyen la consulta DNS automáticamente y la envían. Si queremos tener total control de lo enviado, volvemos a ncat. Para escribir los bytes de la consulta que explicamos antes podemos usar printf (el comando que vimos en el capítulo de Bash), que nos permite escribir cualquier byte con `\x` seguido de dos dígitos hexadecimales. Vamos a pasarle el resultado a xxd, que lo mostrará en hexadecimal. La barra vertical `|` (pipe o tubería) coge lo que imprime el comando de la izquierda y se lo entrega como entrada al comando de la derecha:  
+Todos estos programas construyen la consulta DNS automáticamente y la envían. Si queremos tener total control de lo enviado, volvemos a ncat.  
+
+> saber hacer peticiones de forma manual es importante, porque nos permite enviar los bytes que nos de la gana. Herramientas como dig están pensadas para enviar peticiones **correctas**. A nosotros nos puede interesar enviar peticiones erroneas para ver como responde el servidor DNS. Cada servidor DNS responde de forma distinta a errores. Esta técnica de enviar peticiones erroneas es una de las técnicas que utiliza Nmap internamente para diferenciar distintas versiones (fingerprint, en español huella dactilar). 
+
+Para escribir los bytes de la consulta que explicamos antes podemos usar printf (el comando que vimos en el capítulo de Bash), que nos permite escribir cualquier byte con `\x` seguido de dos dígitos hexadecimales. Vamos a pasarle el resultado a xxd, que lo mostrará en hexadecimal. La barra vertical `|` (pipe o tubería) coge lo que imprime el comando de la izquierda y se lo entrega como entrada al comando de la derecha:  
 ```bash
 printf '\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01' | xxd
 ```  
