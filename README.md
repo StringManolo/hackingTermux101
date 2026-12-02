@@ -4364,8 +4364,8 @@ Fíjate que no hace falta pasar las letras a hexadecimal, podemos mezclar bytes 
   
 Es exactamente el mensaje de antes, 29 bytes. En la columna de la izquierda xxd pone la posición (cuantos bytes lleva), en el centro los bytes en hexadecimal y a la derecha la misma información como texto, donde pone un punto para los bytes que no son letras. Ahí puedes leer example.com.  
   
-Ahora en vez de mandarle el printf a xxd para verlo nosotros, te lo mandamos a ncat, pqra que lo envie por internet al servidor DNS de Google. Y a si respuesra le pasamos xxs para poder leerla (ya que responde en binario, puedes probar a quitar ```| xdd``` del final del comando si quieres entender el motivo por el que lo añadimos.  
- Tambien el añadiremos el comando sleep, dado que algunas versiones de ncat se suelen cerar automáticamente tras enviar la petición, por tanto se cierran antes de recibir la respuesta completa. 
+Ahora en vez de mandarle el printf a xxd para verlo nosotros, se lo mandamos a ncat, para que lo envie por internet al servidor DNS de Google. Y la respuesta de printf la procesamos con ```xxd``` para poder leerla (ya que responde en binario), puedes probar a quitar ```| xdd``` del final del comando si quieres ver por ti mismo el motivo por el que lo añadimos.  
+ Tambien necesitamos añadirle el comando sleep, dado que algunas versiones de ncat se suelen cerar automáticamente tras enviar la petición, por tanto se cierran antes de recibir la respuesta DNS completa. 
 
 > Como printf y sleep son dos comandos y necesitamos que la salida de los dos vaya junta a ncat, los metemos entre paréntesis. Los paréntesis agrupan varios comandos en uno solo (se ejecutan en una _subshell_, un Bash secundario) y lo que escriben todos ellos viaja por la tubería como si fuese la salida de un único comando:  
 ```bash
@@ -4381,17 +4381,17 @@ Explicamos los argumentos de ncat. *-u* le indica que use UDP en lugar de TCP, 8
   
 Lo que recibes es la respuesta DNS en hexadecimal. En el siguiente apartado vemos como interpretarla, y mas adelante veremos un script que lo hace por nosotros y nos escribe directamente las IPs.  
   
-Con dig también puedes forzar el uso de TCP en lugar de UDP con el argumento +tcp. DNS usa UDP por ser mas rápido pero si la respuesta es demasiado grande para caber en un paquete, el servidor activa en la respuesta la flag *TC* (Truncated, en español truncado) y el cliente debe repetir la pregunta por TCP:  
+Con dig también puedes forzar el uso de TCP en lugar de UDP con el argumento +tcp. DNS usa UDP por ser mas rápido pero si la respuesta es demasiado grande para entrar en un paquete, el servidor activa en la respuesta la flag *TC* (Truncated, en español truncado) y el cliente debe repetir la petición, pero usando TCP en vez de UDP:  
 ```bash
 dig +tcp example.com
 ```  
   
-*IMPORTANTE*: Recuerda lo que hablamos en el capítulo de HTTP sobre las pruebas. Preguntar la IP de un dominio a un resolver público como el de Google es algo totalmente normal y legal, es para lo que existen. Pero igual que no debes enviar peticiones malformadas a servidores que no son tuyos, tampoco debes enviar consultas raras o en grandes cantidades a servidores DNS ajenos. Los resolvers públicos limitan y bloquean a quien abusa de ellos. Para pruebas de este tipo lo correcto es montar tu propio servidor DNS en local, y eso es justo lo que haremos mas adelante en este capítulo.  
+> **IMPORTANTE**: Recuerda lo que hablamos en el capítulo de HTTP sobre las pruebas. Preguntar la IP de un dominio a un resolver público como el de Google es algo totalmente normal y legal, es para lo que existen. Pero igual que no debes enviar peticiones malformadas a servidores que no son tuyos, tampoco debes enviar consultas raras o en grandes cantidades a servidores DNS ajenos. Los resolvers públicos limitan y bloquean a quien abusa de ellos. Para pruebas de este tipo lo correcto es montar tu propio servidor DNS en local, y eso es justo lo que haremos mas adelante en este capítulo. Si ignoras este aviso, te en cuenta que Google podrìa bannearte de sus DNS y no te funcionaría **el internet** en casa.
 
 ##### Respuesta DNS
-Cuando enviamos la consulta, el servidor nos responde también con DNS. La respuesta tiene la misma estructura que la consulta (la cabecera de 12 bytes y la pregunta, que nos devuelve copiada) a la que se le añaden las respuestas.  
+Si no hay errores extraños, el servidor nos debe responder también con una respuesta DNS válida. La respuesta tiene la misma estructura que la consulta (la cabecera de 12 bytes y la pregunta, que nos devuelve copiada) a la que se le añaden las respuestas.  
   
-Para ver una respuesta completa vamos a utilizar la de un servidor DNS que montaremos nosotros mismos al final del capítulo. La de un resolver público como 8.8.8.8 es igual, solo cambian algunos valores como las flags y los datos de la respuesta. Imagina que le preguntamos por el dominio ejemplo.test y nos responde (el .test es una terminación reservada para pruebas, nunca existirá en internet de verdad, asique nos sirve para inventarnos dominios sin molestar a nadie):  
+Para ver una respuesta completa vamos a utilizar la de un servidor DNS que montaremos nosotros mismos al final del capítulo. La de un resolver público como 8.8.8.8 es igual, solo cambian algunos valores como las flags (banderas en español) y los datos de la respuesta. Imagina que le preguntamos por el dominio ejemplo.test y nos responde (el TLD .test es una terminación de dominio reservada para pruebas, nunca existirá en internet de verdad, asique nos sirve para inventarnos dominios sin molestar a nadie):  
   
 ```
 1234 8500 0001 0001 0000 0000
@@ -4452,6 +4452,8 @@ function hex(s,  i,n,c) {
   }
 }'
 ```  
+
+> A continuación se explica el código, si no te interesa saber como funciona el código, salta a la parte de las IP pinchando aquí, que es la respuesta de este comando. 
   
 Si lo ejecutas te escribirá una IP por línea. Una barra invertida o una tubería al final de una línea le indica a Bash que el comando continúa en la siguiente, por eso se puede escribir en varias líneas y queda mas legible. Vamos a explicar que hace cada parte. Para ir viendo como cambian los datos, imagina que 8.8.8.8 nos responde con los datos de example.com que vimos en el apartado de dig +trace (dos registros A, con el TTL de 300 segundos):  
   
@@ -4484,7 +4486,7 @@ Si lo ejecutas te escribirá una IP por línea. Una barra invertida o una tuber�
     - `if ($(i)=="00" && $(i+1)=="04") {`: Pregunta si el byte actual vale 00 *y* (`&&`) el siguiente vale 04. Esto es lo que busca. Fíjate en el apartado de la Respuesta DNS: en cada registro de respuesta, justo antes de los datos hay 2 bytes con la longitud de esos datos. Cuando el registro es de tipo A los datos son una IPv4 que mide 4 bytes, asique lo que va justo antes es `00 04`. En el ejemplo encuentra esos dos bytes cuando `i` vale 40 (`... 2c 00 04 ac 42 93 f3`) y otra vez cuando vale 56.  
     - `printf "%d.%d.%d.%d\n", hex($(i+2)),hex($(i+3)),hex($(i+4)),hex($(i+5))`: Detrás del `00 04` vienen los 4 bytes de la IP, que son los campos `i+2`, `i+3`, `i+4` e `i+5`. Se los pasamos uno a uno a nuestra función hex para convertirlos a decimal. El printf de awk funciona como el de Bash: `%d` se reemplaza por un número decimal, y `\n` es el salto de línea. La coma al final de la línea sirve para poder escribir la instrucción en 2 líneas.  
   
-Con nuestro ejemplo el resultado es:  
+###### Con nuestro ejemplo el resultado es:  
 ```
 172.66.147.243
 104.20.23.154
