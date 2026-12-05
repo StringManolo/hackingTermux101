@@ -6779,7 +6779,7 @@ Te explico las cosas nuevas del HTML:
 - **No metas el texto del usuario en el HTML sin escapar**: en esta app no se muestra el texto en el HTML (solo se usa para generar el QR), así que no hay riesgo. Pero si en algún momento lo muestras, acuérdate de escaparlo con la función `escaparHTML` del pastebin.
 
 > Puedes probar que el QR funciona escaneándolo con otro SmartPhone o subiéndolo a alguna web como por ejemplo [geoqr.io/tools/qr-code-checker](https://geoqr.io/tools/qr-code-checker). Te dejo uno apuntando a mi web.  
-![QR a https://stringmanolo.qzz.io](./images/qr.png)
+![QR a https://stringmanolo.qzz.io](./imagenes/qr.png)
 
 ##### 2. Mini servidor de archivos
 
