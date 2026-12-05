@@ -12,3 +12,9 @@
 - Añadir páginas xon scripts útiles
 - Testear SCP
 - Añadir barra de lenguajes y traducción a Inglés, Ruso, Chino.
+- Añadir metodos de donación.
+- Añadir suscripción al libro (se entregará el libro completo cuanto este esté completo, se notificará por correo el avance del libro, y se dará acceso a próximas y revisiones y próximos libros (si se alcanza la financiación). También se resolverán dudas.
+- Se añaden metodos de pago e información a partir del capítulo 30 sobre como adquirir el libro completo. 
+- Revisar todo el libro entero.
+- Proximo libro sobre inteligencia artificial.
+- Libro de privacidad, seguridad, anonimato y fingerprint.

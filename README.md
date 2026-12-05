@@ -51,7 +51,7 @@ This book is original writen in spanish. Soon available in other languages.
 * Capìtulo 33: Introducción a C++
 * Capítulo 34: Introducción a C#
 * Capítulo 35: Introducción a Go
-* Capítulo 36: Introducción a Java
+* Capítulo 36: Introducción a Java y Kotlin
 * Capítulo 37: Introducción a Javascript
 * Capítulo 38: Introducción a Lua
 * Capítulo 39: Introducción a PHP
@@ -5128,11 +5128,2372 @@ En el Capítulo 74: Dig veremos mucho mas a fondo esta herramienta y como se uti
 
 
 ## Capítulo 27: Servicios Web
+Los servicios web son programas que corren en computadores externos que te permiten utilizar servicios como los que corres en Termux o en tu PC, pero a través de la web. Si leiste el capítulo anterior, los servidores DNS son un servicio web. El buscador de Google es un servicio web. Chatgpt es un servicio web.  
+ 
+> El capítulo es largo y puede ser un poco pesado, pero te recomiendo quedarte porque en este capítulo aprenderás toda la base para hacer servicios seguros. Haremos los siguientes servicios y aplicacioens web:
+- Pastebin Privado
+- Generdor de códigos QR
+- Mini servidor de archivos
+- Chat simple tipo whatsapp
+- Acortador de URLs
+- Mini terminal web
 
-[Tabla de Contenidos](#tabla-de-contenidos)
+Los servicios web sirven para usar los programas que están instalados en otros computadores. Por ejemplo para buscar en google no te tienes que descargar la base de datos de Google que tiene dentro todos los enlaces. Simplementes buscas algo en Google.com, y el ordenador de Google (que es miles de veces mas potente que el tuyo, mira en sus archivos la búsqueda que le pediste y te la devuelve. Lo mismo con Chatgpt, no te obligan a descargarte el modelo LLM entero y correrlo sobre una GPU muy potente, lo hacen ellos en sus ordenadores y te entregan el resultado a ti.  
+  
+Por otro lado están también las página web y/o aplicaciones web. En este caso las aplicaciones web si corren en tu Smartphone/PC, a diferencia de los servicios web.    
+> Por eso cuando ves una página web, dentro tiene HTML y Javascript. Esto son códigos que si ejecuta tu máquina, concretamente es el navegador, que dentro tiene un motor que se encarga de ejecutar el javascript. Por ejemplo podrías hacer el famoso winzip o winrar en javascript como una web. Y podrías ver dicha web en tu PC para comprimir o descomprimir archivos sin necesidad de internet. 
+  
+La mayoría de páginas y aplicaciones web hacen una combinanción de las 2 (_servicios que corren en el servidor y apliaciones web que corren en el navegador_). Hacerlo de una u otra forma tiene sus ventajas y desventajas.  
+> Por ejemplo si montas una empresa de descompresión de archivos online (tipo winrar), podrías elejir si quieres implementarla como aplicación web, como servicio o si quieres que una parte del proceso se haga como aplicación y otra en servicios.  
+  
+Siguiendo el ejemplo hipotético de que tú quieres hacer tu propio winzip y venderlo por web (solo para que entiendas las diferencias).  
+  
+#### Ventajas de hacerlo como aplicación web:  
+- Son los ordenadores de la gente (_tus usuarios_) los que ejecutan el código de winrar.   
+  
+  No tienes que tener tu ordenador enchufado procesando todos los archivos que te mande la gente. Si 100 personas te mandan archivos a la vez, tu ordenador se quedaría atascado porque no es lo suficientemente potente y tendrías que comprar mas ordenadores y configurar la web para que cada persona mande su archivo a un ordenador distinto de los tuyos. Esto supone un gasto mayor y requiere configurar todos los PC/SmartPhones y mantenimiento. Incluyendo Costes de pagar por un internet mejor que sea capaz de recibir y enviar miles de archivos enormes, gasto de luz, arreglar máquinas que se rompen...   
+  
+  Por lo tanto en este sentido hacer el programa como aplicación web es una ventaja enorme, solo necesitas un solo PC/SmartPhone que envie la web con el código javascript para que el navegador sepa como comprimir y descomprimir los archivos.  
+  > Un solo samrtphone podría darle la web a miles de clientes a la vez, incluso millones si se configura correctamente con caché web. (el navegador se guarda la web en memoria para no pedírsela cada vez que la necesita al Smartphone, solo pedirá la web cuando tu hagas un cambio importante en ella).  
+  
 
-----
+- Las aplicaciones/webs pueden funcionar offline.  
+  
+  Sí, hay páginas web que funcionan offline. Si quieres ver un ejemplo de esto, visita [stringmanolo qzz.io](https://stringmanolo.qzz.io/) mi página web (está en inglés, disculpa si no lo entiendes) con internet. Tras dejar que carge, esta se va a guardar en tu navegador. Tras visitarla cierra la pestaña y/o el navegador completamente y quitas el internet. Prueba a ir a otras páginas para ver que efectivamente no te funcionan porque no tienes internet. Tras comprobarlo, vuelve a ir a [stringmanolo.qzz.io](https://stringmanolo.qzz.io/) verás que te carga.  
 
+  Una vez en la web, pulsa el texto de arriba que dice **Misc**. Después pulsa en el texto. ```Google Dorks - Advanced Security Reconnaissance Tool```. Se te abrirá una aplicación web de búsqueda avanzada en Google. Si bajas hasta el campo de texto que pone example.com y escribes un dominio como por ejemplo ```wikipedia.org``` y le das al botón de ```Generate```, verás que te sale un texto que dice: _Generated 419 dorks for wikipedia.org_ (_Es decir la aplicación web te generó 419 búsquedas avanzadas para hacer en Google sobre el dominio wikiepdia.org_). Si a wikipedia por un error se les escapó una base de datos privada de usuarios y Google la indexó, en una de esas búquedas te saldrá.  
+  > Obviamente las búsquedas en Google no funcionarán sin internet porque Google es un **servicio** no una **aplicación web**. Si yo hiciese un winrar en javascript y lo metiese en esa página, lo podrías usar perfectamente sin conexión a internet. (Nota: No toda la web funciona 100% offline porque no la configuré para ello, ya que para que sea 100% offline tengo que guardarte todas las imágenes y artículos de la web en tu navegador y ocupan espacio y tiempo para descargársete).  
+  
+
+- Otra ventaja de las aplicaciones web es la privacidad.  
+  
+  Como has visto, la web funciona sin internet, esto significa que no es necesario que tú envies nada a mis servidores de lo que haces en ella ni a internet.  
+  Si por ejemplo hicieses un winrar web, tus usuarios podrían enviar sus fotos privadas sin que ni tu ni nadie tenga acceso, ya que no es necesario enviar los archivos por internet. En cambio si fuese un servicio, si alguien te manda una foto privada a tu servidor, tú o cualquiera que tenga acceso a tu red wifi, a tu proovedor de internet, a las antenas de telefonía, o a la red wifi del usuario de tu web, podría hackear la conexión y ver las fotos privadas. 
+  
+#### Ventajas de hacerlo como servicio:
+- Hacerlo como servicio te permite mejorar la velocidad de descompresión.  
+  
+  Por ejemplo si la persona que ve tu web tiene un móvil y tu tienes un PC muy potente, sería mucho mas rápido enviarte el archivo, que tu PC lo comprima a toda velocidad y mandárle el archivo comprimido por internet. Si el usuario trata de comprimir un archivo de 200 gigas puede que en su móvil tarde horas en hacerlo, en cambio si tiene buen internet, tardaría unos mintos en subirlo, tu PC comprimiría el archivo en pocos segundos y se lo mandaría de vuelta.  
+
+  Es de nuevo el caso de chatGPT, si tu tuvieses que ejecutar ChatGPT directamente en tu smartphone, tardarías días en generar una sola palabra (en el hipotético de que tu smartphone tuviese sufiente RAM pars guardar un modelo de ChatGPT _imposible_, requiere cientos de gigas de RAM y los smartphones se suelen mover entre 2 Gigas de RAM y 8 o 16 Gigas de RAM). Es decir, tardaría meses para que chatgpt en tu smartphone te de una respuesta normal. Esta es una de las mayores ventajas de los servicios. Lo mismo con el ejemplo de Google, tardarías muchisimo buscando en el Smaetphone los enlaces y tendrías que tener muchísima memoria de almacenamiento para tener todo lo que sabe Google, en la práctica es imposible).  
+   
+- Otra ventaja es la distribución.  
+  
+  Lo vimos en el capítulo anterior con los servidores DNS. Si quieres saber la IP de Google para ver google.com, tu smartphone le pregunta a los DNS de Google o a los de Cloudflare. Si Google mañana cambia de IP, tú no te enteras porque todo sucede como servicio. Tu navegador hace estas consultas sin que tu lo sepas. Si tuvieses las listas DNS en local, cuando Google cambiase la IP, dejaría de funcionarte y tendrías que buscar en internet cual es la nueva IP de Google y editar el archivo **hosts** que la tiene almacenada.  
+
+  > Visitando decenas de web a diario, esto sería inviable. Los servicios lo solucionan.  
+
+- Los servicios no requieren que los usuarios de tu programa sepan lo que tú haces.  
+  
+  Si tienes un programa muy avanzado y lo mandas como aplicación web, el usuario puede ver todo el código de la página web. Podría copiarlo, montarse una web similar a la tuya y hacerte la competencia.  
+  En cambio si lo tienes como servicio, el solo manda preguntas y tú le respondes solo con lo que quieres enseñarle.  
+  > Por ejemplo tú mandas una foto a un servicio de compresión de imágenes y te la devuelven comprimida. Tú no tienes acceso al código del ordenador que lo hizo.   
+
+- Puedes controlar acceso y límite.  
+  Por ejemplo cuando accedes a ChatGPT, ellos deciden que enviarte, como limitar las respuestas, etc. Así pueden cobrarte por el acceso a sus modelos de lenguaje, bannearte si abusas sus servicios, etc.  
+  > Otro ejemplo sería facebook. Si todo lo que publicas solo lo controlase tu navegador, podrías subir contenido ilegak a facebook, amenazar a gente, acosarla... Entonces facebook sería un caos, la mayoría de la gente dejaría de usarlo y las empresas de publicidad no les darían dinero porque facebook tendría mala imagen.  
+  > Gracias a que es un servicio, pueden controlar todo esto. A quien le permiten tener cuentas, lo que publican, banneos, etc.
+
+##### Creando nuestro primer servicio. Un Pastebin Privado
+Por si no conoces [pastebin](https://pastebin.com/), es un servicio de notas online. En el puedes guardar notas, código, texto de todo tipo... Incluso en la deepweb existen servicios de pastebin en los que publican tarjetas de crédito robadas, usuarios y correos hackeados con sus contraseñas, etc. Los pastebin son muy populares. Unos de los mas conocidos son [pastebin.com](https://pastebin.com/) y [gist.github.com](https://gist.github.com/)  
+
+Un ejemplo de un pastebin que escribí yo: https://gist.github.com/StringManolo/7cdd5dd20747ef3bf1221d6cc0e1bb39  
+En este pastebin metí información de debug del arranque de [Kyanite Linux](https://github.com/StringManolo/Kyanite/blob/main/README.es.md) un sistema operativo que estoy programando.  
+> [Tiene app para Android](https://github.com/StringManolo/KyaniteAndroid/blob/main/README.es.md#kyaniteandroid), por si quieres usarlo en el Smartphone. (_es similar a Termux_).  
+  
+Es decir, yo metí el texto con imágenes y demás, y github me dió la URL para pasársela a quien yo quiera que lo vea.  
+  
+Pues nosotros haremos nuestro propio pastebin como servicio web.  
+  
+> Los pasos / metodología a continuación, es el proceso de [StringManolo](https://github.com/stringmanolo), yo, el escritor de este libro. No digo que este sea la mejor o la forma mas correcta o eficaz de hacerlo, sino que es la fórmula que funciona para mi. Por tanto es la que usaré y explicaré para que tu puedas replicar para conseguir mis resultados. 
+
+A la hora de desarrollar/programar cualquier tipo de programa, aplicación, o negocio, el primer paso es siempre **conocer el motivo**. El motivo es lo que guiará nuestra toma de decisiones cuando tengamos dudas. Si por ejemplo el objetivo es hacer dinero y vamos a crear un pastebin, lo haremos para que cierta funcionalidad sea de pago, la web/app sea fácil de encontrar para buscadores como Google. Sea atractiva visualmente para el usuario, etc. Si en cambio el objetivo es para que tu tengas un sitio donde apuntar cosas, entonces nos interesaría que la app sea 100% cliente y nada viaje por internet, ponerle cifrado para que nadie lo pueda leer, etc.
+
+El segundo paso es el **que**. Qué es lo que queremos a rasgos generales? Queremos una servicio de busquedas en internet? Queremos un servicio que genere QR para que empresas locales lo usen? Queremos un servicio que guarde nuestras fotos para que ocupen menos espacio en nuestro smartphone pero que sean sencillas de ver cuando queramos? 
+
+El tercer paso son las características. También podrías llamarlo el **¿cómo?** Si vamos a haver el ejemplo del servicio que guarda fotos para ahorrar espacio en el smartphone, cómo queremos que funcione? A mi me gusta llamarlo características en vez de **¿Cómo?** porque lo suelo hacer en un listado. Por ejemplo para la app de fotos:
+- Quiero que funcione en Smartphones.
+- Quiero que las fotos ocupen el menor espacio posible
+- Quiero que todo el mundo pueda usar el programa, no solo yo.
+- Se verá una versión pequeña de las imágenes, y al tocarlas se descomprime dicha imagen y se ve en grande. Al salir de ella se vuelve a comprimir para ahorrar imágenes.
+- Debe ser una galería como las típicas galerias de imágenes de todos los smartphones.
+- Etc.
+
+Esta lista la puedes cambiar cuando quieras e ir añadiéndole cosas, modificándolas o añadiendo mas características al listado. 
+
+El siguiente paso es explicar/investigar como se va a resolver cada característica, por ejemplo para la lista anterior:
+- Quiero que funcione en Smartphones. (Podría hacerlo en una web o en una aplicación de Android APK, o como script de termux)
+- Quiero que las fotos ocupen el menor espacio posible (Necesito buscar en Google cuales son los mejores algoritmos de compresión para imágenes, y para archivos? Es lo mismo? Hay diferencias? Cuando lo sepa lo pongo aquí)
+- Quiero que todo el mundo pueda usar el programa, no solo yo. (Ya que quiero que mas gente lo use, lo mejor sería una web o un servicio, descarto la app de Android ya que no sirve para esto. No me apetece que todo el mundo que use el programa me mande las fotos a mi para que se las comprima, asique mejor haré una aplicación web y que la compresión la haga el javascript del navegador)
+- Se verá una versión pequeña de las imágenes, y al tocarlas se descomprime dicha imagen y se ve en grande. Al salir de ella se vuelve a comprimir para ahorrar imágenes. (Tengo que buscar en google la mejor forma de generar imágenes pequeñas para que ocupen poco espacio en disco a partir de imágenes grandes. Ya sé que lo haré con javascript y será web, asique debo buscar algo como: Cómo reduzco el tamaño de imágenes y fotos con javascript para que ocupen poco en disco?) 
+- Debe ser una galería como las típicas galerias de imágenes de todos los smartphones. (Voy a ver la interfaz de la galería de mi smartphone, a ver que cosas con las que mas me gustan y las uso de inspiración)
+- Etc.
+  
+Como puedes comprobar en este paso ya vamos acotando como hacer la aplicación, ya decidimos que será una web en javascript con apariencia de galería, etc.  
+  
+> Cuando hagas tus servicios este tipo de notas puedes ponerlas en el lugar que te sea mas cómodo. Por ejemplo una carpeta proyectos, dentro otra carpera WebDeFotos y dentro haces un archivo de texto con vim. (En capítulos anteriores se explica como utilizar vim para hacer documentos). Si lo prefieres puedes crear un grupo en whatsapp o telegram para ello (invitas a alguien y lo sacas del grupo para quedarte tu solo/sola en él) o te hablas a tu propio número. También puedes usar cualquier app de notas o lo que prefieras. Lo que te sea mas cómodo. Si te haces cuenta de github puedes usar los gist que te muestran las listas de forma bonita. 
+
+**Ahora sí**. Empecemos a hacer la app de Pastebin:
+###### Motivo
+Ejemplo de un servicio para el libro de Termux
+
+###### Qué?
+Un servicio simple que escribe en una carpeta de termux los archivos que publique la gente, cuando alguien acceda a la url del archivo, se le manda dicho archivo desde la carpeta. 
+
+###### Características
+- Debe haber límite de número de archivos y tamaño, para que no me llenen el almacenamiento del smartphone.
+- Si el nombre del archivo ya existe, se le añade un número al final para que el usuario no sobrescriba los archivos de otro usuario
+- Sin registro, ni cuentas ni logs
+- Debe generar urls personalizadas
+- Muy simple. 
+
+###### Explicación
+- El servidor debe mirar el tamaño de la carpeta. si se supera el tamaño que nosotros le digamos, le dice al usuario que no se va a crear el archivo por falta de espacio en el servidor. Tambien se debe mirar el tamaño del archivo que se envía, si es muy grande tampcoo lo aceptamos. También limitaremos el número de archivos que cada IP puede mandar por minuto.
+- Se usaran los comandos básicos para manejar los archivos. cat y mv de forma segura.
+- Las url no admiten caracteres raros, solo letras de la a a la z. Lo mismo para los nombres de los archivos (Esto evita hackeos)
+
+
+Ahora que ya tenemos todo mas o menos decidido, podemos elejir cualquier lenguaje de programación para hacerlo. Para aplicaciones que no requieran un gran rendimiento se suelen utilizar Python3, Javascript o Bash.  
+  
+Dado que Bash no es un buen lenguaje para servicios de internet nos quedan 2 opciones. Entre Python3 y Javascript, la decisión es cuestión de gustos. Yo personalmente recomiendo Javascript porque javascript funciona también en el navegador, asique si en algún momento necesitamos usar javascript para una web, ya tendremos algo de experiencia con él.
+
+> No es importante que sepas javascript ni ningún otro lenguaje de programación, se explicará todo el código en este capítulo asumiendo que nunca lo usaste. Para aprender a programar están los capítulos a partir del 30. Esta capítulo es pars ayudarte a entender mejor los servicios. Si no entiendes algo, no te preocupesx te lo puedes saltar, Pero si te interesa trataré de explicarlo lo mejor posible. También puedes ir directamente a los capítulos 30 y 37 y después volver a este si te atascas con algo.  
+  
+Javascript normalmente lo corre el navegador. En Termux lo que hacemos es instalar Node, que es un programa que saca el motor del navegador de Google Chrome y te permite usarlo en Termux o en cualquier sistema operativo (como Linux y Windows.  
+  
+Lo primero será crear una carpeta para los proyectos y meternos en ella. Puedes hacer:
+```bash
+mkdir ~/proyectosLibroTermux
+mkdir ~/proyectosLibroTermux/pastebin
+cd ~/proyectosLibroTermux/pastebin
+```
+
+El siguiente paso será instalar node (el programa que ejecuta nuestro javascript).
+```bash
+pkg install nodejs-lts
+```
+
+Comprueba que node funciona con los comandos:
+```bash
+node --version
+npm --version
+```
+
+El siguiente paso es crear un proyecto de node. (Esto sirve para que node sepa donde meter librerías de javascript si las necesitamos, usaremos una)
+```bash
+npm init
+```
+
+Este comando te va a pedir rellenar información sobre el proyecto. Te dirá: Quieres usar pastebin como nombre del programa? Tal que: ```package name: (pastebin)```, dale a enter para confirmar. Te pide la version, por defecto te dice si quieres la 1.0.0, dale enter otra vez. Después pide descripción. Nos lo podemos saltar dándole a enter (esta descripción que pide es por si quieres subir tu programa automáticamente a una de las webs relacionadas con node, para que los usuarios sepan de que va la apliación, pero como nosotros no nos interesa publicarla para que otros la descargen, nos lo saltamos con enter para no perder el tiempo). Lo mismo con el resto de cosas que te pide, dale a enter seguido hasta que deje de pedirte cosas para poder volver a escribir comandos con normalidad.  
+  
+Si ahora haces ```cat package.json```  verás el archivo que ```npm init``` creó. Cuando instalemos una librería, se añadirá ahí. Vamos a instalar la librería de javsscript express, que sirve para hacer servicios web de forma mucho mas fácil y rápida que sin ella. Para instaalr librería usamos el comando ```npm i NOMBRE_DE_LA_LIBRERÍA_AQUÍ```. Para express usamos:
+```bash
+npm i express
+```
+
+Cuando acabe, podrás ver como la añadió al archivo con ```cat package.json```. Verás algo como: 
+```json
+"dependencies": {
+  "express": "^5.3.0"
+}
+```
+
+También creó una carpeta llamada ```node_modules``` donde se metió express y todos los archivos que express necesita.  
+  
+Primero haremos un servidor HTTP muy básico para demostrar que express funciona.  
+  
+Se puede crear un servidor web con express en tan solo 4 lineas de código. Crea un archivo llamado servidorEchoConExpress.js o el nombre que tu quiereas, por ser cortos, ```servidor.js```
+
+La primera linea es para crear una variable o constante que guarde dentro la importación de la librería (básicamente decimos en el programa, ey! quiero usar express, guárdame express en esta constante a la que yo voy a llamar libreríaDeExpress). 
+```javascript
+const libreriaDeExpress = require('express')
+```
+
+Te explico cada cosa de esa linea. const es una palabra clave de javascript sirve para decir que cosa estamos creando. Como la librería de express la vamos a usar, no a cambiar, usamos una constante (palabra const). Si fuese por ejemplo la edad de una persons, como esta cambia 1 vez cada año, usaríamos la palabra **var**. Por ejemplo ```var edad = 30``` Y después podríamos cambiarla sin problemas, ```var edad = 31```. 
+La segunda parte que ves es el igual. El igual sirve para guardar lo que hay a su derecha en lo que pusimos en la izquierda. require("PALABRA") sirve para ussr librerías, en este caso la librería se llama express. Podrías por ejemplo importar una librería que se llame festivosNacionalesEspaña que tiene dentro guardados todo los días que son festivos en España, por ejemplo para una app que te mande una notificación al whatsapp cuando sea un festivo nacional para recordarte que no tienes clases/trabajo.  
+  
+La siguiente parte es decir a express lo que queremos. Las librerías pueden traer muchas cosas, por ejemplo una hipotética librería ```festivos-mundiales``` podría tener festivos.españa, festivos.mexico, festivos.colombia, festivos.brasil, festivos.argentina, etc.
+Lo hacemos tal que:
+```javascript
+const servidorHTTP = libreriaDeExpress()
+```
+
+Los paréntesis aquí sirven para decirle a express que queremos todo lo que trae. Es para no tener que decirle uno por uno cada cosa queremos. Por ejemplo en vez de:
+```js
+const festivosEspaña = festivos.españa
+const festivosColombia = festivos.colombia
+```
+Simplemente sacamos todo lo que trae dentro con:
+```js
+const festivosMundiales = festivos();
+```
+
+Ahora que ya tenemos express sacado, usaremos una de las cosas que trae, que se llama get. Es el mismo GET que vimos en el capítulo HTTP. En el caso de Express sirve para contestar a las peticiones GET con lo que le indiquemos. La linea sería:
+```js
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send("Hola desde mi servidor") )
+```
+No hace falta que entiendas porque tanto paréntesis, esos son conceptos avanzados que no necesitas saber para este ejemplo. Lo que te voy a explicar es que es cada cosa.  
+- ```servidorHTTP.get``` Es lo que explicamos ya de express y GET, sirve para responder a peticiones. Es como el comando ncat, pero en vez de responder a todo, solo responde cuando recibe una peticion HTTP GET.  
+- ```"/"``` Es la ruta a la que queremos responder. Por ejemplo cuando vas a una web de un banco al apartado transferencias, la URL sería banco.com/transferencias. En nuestro caso no es "/transferencias", sino "/", es decir, te reponderá cuando visites la URL banco.com/ o lo que es lo mismo, banco.com
+- ```peticion, respuesta``` Estos 2 se ponen siempre. Te sirven para a continuación (tras la flecha ```=>```) indicar si lo que quieres es hacer algo con la petición que te llega o hacer algo con la respuesta que se va a enviar. Elijes lo que quieras. En nuestro caso como es un ejemplo y no nos interesa lo que nos manden, no haremos nada con petición.
+- ```respuesta.send("Hola desde mi servidor")``` Send en español significa enviar. Lo que hacemos aquí es indicar que queremos enviar el texto "Hola desde mi servidor"  
+  
+Y la última linea que queda es ```servidorHTTP.listen(8000)```. Listen en español significa escuchar, y sirve para decirle al servidor que puerto queremos usar. Normalmente para servidores htttp se usa el 80, pero como sin root no podemos usarlo, usamos otro cualquiera de los permitidos, el 8000.
+
+Todo junto el programa queda:
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send("Hola desde mi servidor") )
+
+servidorHTTP.listen(8000);
+```
+
+Los saltos de linea son para diferenciar a simple vista la estructura. Por ejemplo tenemos el primer trozo que son cosas de la librería. El segundo trozo que es lo que hace nuestro programa, y un último trozo que es configuración para que el programa funcione. Se entiende mejor que si va todo junto. 
+  
+Listo, pega el programa entero como servidor.js con vim y guarda el archivo. Una vez guardado podremos usarlo con el comando ```node servidor.js```. Verás que no sale nada en consola (porque no le indicamos al programa que imprima nada en consola). Ahora ve al navegador y pon la url http://localhost:8000/ y verás el texto que manda el servidor.  
+ 
+Como ves, el servidor funciona y te imprime el texto. Si en vez del mensaje de Hola le metes código html como: ```"<h1>Hola</h1> <p>Qué tal?</p>"``` tal que: ```servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send("<h1>Hola</h1> <p>Qué tal?</p>")  )``` y recargas la web, verás que te sale el mensaje Hola en grande y en un parágrafo distinto el Qué tal?  
+ 
+> Cuando quieras parar el servidor dale a la tecla **CTRL** y a la letra del teclado **c**.
+
+> Si quisieses hacer una web podrías buscar un tutorial de html y meterlo todo ahí. Y si quieres rutas/URLs distintas, pondrías una linea nueva de ```servidorHTTP.get("/blog", ...)``` debajo de la que ya tienes para que mande una cosa distinta a la url http://localhost:8000/blog  
+En los siguientes capítulo se explica como poder tener una web con tu dominio como https://stringmanolo.qzz.io  
+  
+Ya tenemos una parte de nuestro servidor para el pastebin. Ahora mismo solo envia texto o HTML simple cuando se visita "/".  
+  
+Lo que necesitamos es mostrar en la web un lugar para que pongan el nombre del archivo y otro para que pongan el contenido, por ejemplo una nota que quieran compartir. Para ello usaremos 1 formulario html y dentro meteremos 1 campo para el título/nombre del archivo, otro campo para la nota/texto que quieren compartir y el botón para enviarlo tal que:
+```html
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+```
+Te explico el código HTML:
+- ```<form>``` sirve para indicar el inicio de un formulario (un formulario es lo que se usa para enviar cosas) 
+```</form>``` Indica donde acaba el formulario.
+- Como te imaginarás, ```action="/"``` Sirve para indicar a la ruta/url que se va a mandar el formulario. Podemos usar por ejemplo /subida_de_archivos, o / directamente, lo que tu quieras. 
+- El ```<input>``` es básicamente un campo de 1 linea de altura para que el usuario escribe en el lo que quiera (los típicos que te salen cuando te registras en una web y te piden tu nombre. en este caso es de tipo "text" (texto). Pero puedes ponerle number si por ejemplo estás haciendo una calculadora, "date" si vas a hacer un calendario, email si vas a pedir al usuario un correo elctrónico... Te cambia el teclado wue te sale para escribir en el smartphone al darle. Si le poner number, pues te saldr§ el teclado con los numéros en vez de con letras. El name="nombre" sirve psra identificarlo desde el express, si mandas muchos campos de texto se necesita una forma de identificar cual es cada uno, para eso sirve el name. El placeholder es el texto que te sale en gris antes de escribir, cuando abras la web lo verás.
+- Textarea es lo mismo que un input de tipo text pero es mas grande y admite saltos de linea.
+- Button ya te imaginas lo que hace.
+- Los ```<br>``` son saltos de linea, br del inglés **br**eak (que significa romper o salrar en español. Es decir romper la linea o saltarse la linea).
+  
+Pues bien, ahora solo tienes que enviar el formulario cuando alguien visite la web. Simplemente cambiamos el texto que había entre comillas por este. Como javascript no acepta saltos de linea entre comillas dobles o simples (ambas comillas hacen lo mismo), usaremos el caracter de acento. Quedará el código tal que:
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send(`
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+`)  )
+
+servidorHTTP.listen(8000);
+```
+
+Si corres el servidor de nuevo con ```node servidor.js``` y recargas la web, verás los 2 campos y el botón. De momento no tocamos nada de la apariencia por eso se ve feo. Nos centramos en la funcionalidad de momento.  
+  
+Si escribes algo en los campos y le das a enviar, verás que te dice: ```Cannot POST /subida_de_archivos```. Esto es porque de momento solo tenemos en el código un servidorHTTP.get que contesta a las peticiones GET que llegan a la url "/". Es decir necesitamos contestarle también a este nuevo POST que llega a /subida_de_archivos. Así de sencillo es:
+```js
+servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => respuesta.send("Hola desde mi servidor")  )
+```
+
+Es lo mimo que con el get que vimos antes, simplemente le cambiamos el .get por .post y el "/" por "/subida_de_archivos". Si lo guardas y vuelves a darle al boton de la web verás que ahora si que te contesta: "Hola desde mi servidor".  
+  
+Si te fijas en el código, tenemos entre paréntesis (peticion, respuesta). Hasta ahora solo usamos respuesta, porque no nos interesaba leer la peticion del usuario. Ahora si queremos leerla. Primero la vamos a leer entero el cuerpo de la peticion POST sin filtrar, para que veas todo lo que le manda tu navegador a la web con ```servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => respuesta.send(peticion.body)  )``` el código completo para que lo pruebes:
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }));
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send(`
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+`)  )
+
+servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => respuesta.send(peticion.body)  )
+
+
+servidorHTTP.listen(8000);
+```
+
+Si lo ejecutas con node servidor.js verás lo que escribiste en formato JSON tal que:
+```json
+{"nombre":"archivo.txt","mensaje":"Hola"}
+```
+
+
+> Añadimos tambien servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true })); para que express entienda los campos de texto, es necesario para poder acceder al cuerpo de la petición con peticion.body
+  
+El siguiente paso es extraer cada valor por separado, y después los usaremos para crear el archivo con nombre como título y mensaje. Extraerlos es muy sencillo:
+```javascript
+const nombreDelArchivo = peticion.body.nombre
+const contenidoDelArchivo = peticion.body.mensaje
+```
+
+Si recuerdas, node servidor.js no imprimía nada en la terminal. Para ver que funciona, vamos a imprimir en la terminal los valores que llegan del HTML por POST tal que:
+```js
+console.log(nombreDelArchivo)
+console.log(contenidoDelArchivo)
+```
+
+Ahora cuando mandes el formulario, verás que te sale en terminal los valores que le mandaste.  
+  
+El siguiente paso es crear el comandos de Bash que queremos usar. para ello escribimos el comando típico que haríamos en Termux para esos valores como texto en javascript. Y para usar nuestras constantes que tienen el nombre del archivo y su contenido en el comando, usaremos la sintaxis especial ```${nombreDelArchivo}```. Aquí lo tienes:
+```js
+const comandoBash = `echo '${contenidoDelArchivo}' > ${nombreDelArchivo}`
+```
+
+Ahora solo nos falta ejecutar dicho comando, de momento solo lo tenemos en texto, queremos que Termux lo ejecute. Para ejecutar comandos en javascript necesitamos exec que lo trae una librería llamada 'child-process'. Como no queremos sacar todo lo que trae child-process, solo queremos el exec, usaremos una sintaxis especial que indica que solo queremos eso de la librería, tal que: ```const { exec } = require('child-process')```. El archivo completo quedaría tal que:
+```javascript
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const { exec } = require('child_process')
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }));
+
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send(`
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+`)  )
+
+servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => {
+  const nombreDelArchivo = peticion.body.nombre
+  const contenidoDelArchivo = peticion.body.mensaje
+
+  console.log(nombreDelArchivo)
+  console.log(contenidoDelArchivo)
+
+  const comandoBash = `echo '${contenidoDelArchivo}' > ${nombreDelArchivo}`
+  exec(comandoBash);
+})
+
+servidorHTTP.listen(8000);
+```
+
+Puedes probar a correr el servidor con ```node servidor.txt``` ir a la url http://localhost:8000 y enviar saludo.txt con el contenido Hola desde HTML. Si te fijas ls web se quedará como cargando (eso es porque no le respondemos nada, ahora le añadimos una respuesta. Si paras el servicos con **CTRL** + **c**, verás que se creó el archivo en la carpeta de tu proyecto, para verlo haz ```cat saludo.txt``` desde la terminal de Termux. Verás que dentro tiene el contenido que pusiste en la web.  
+  
+Actualmente ya tenemos buena parte de la funcionalidad del programa. Ahora mismo si compartieses esa web, podrían hackesrte. Si te fijas, se corre el comando de bash sin compronar nada, tal cual lo manda el usuario. Podrían sustituirte archivos del sistema. Por ejemplo si te mandan como nombre de fichero```/bin/sh``` o ```~/
+bashrc``` en vez de ```saludo.txt```, podrían sustituirte el archivo por el archivo que ellos quieran. Tampoco tiene limite de tamaño, por lo que podrían llenarte el disco. A oarte de esto, también podrían hacer lo que se conoce como un RCE (Remote Code Execution, en español, ejecución de códido a distancia). Si te fijas, el comando que se crea es ```echo 'Hola desde HTML' > saludo.txt``` puedes cambiar el mensaje que se envia para correr el comando que quieras. Prueba de nuevo a ejecutar el servidor, y esta vez en la web pon saludo.txt como nombre y como mensaje pon ``` '; echo 'RCE' > rce.txt; 'Hola desde HTML```
+
+Tras enviarlo, si haces ```ls``` en la terminal, verás que el usuario de la web (tú en este caso) consiguió crear el archivo rce.txt. Esto es posible porque el comando ejecutado fué ```echo ''; echo 'RCE' > rce.txt; 'Hola desde HTML' > saludo.txt```  
+  
+Esto sucede porque metemos entre comillas lo que envia el usuario sin filtrarlo. Es decir ```echo 'Hola desde HTML'```. Si el usuario manda una comilla simple en su mensaje, por ejemplo, ```Hola des' de HTML``` el comando quedaría tal que ```echo 'Hola des' de HTML'```. Si te fijas el comando queda roto. Si el usuario añade otra comilla mas en su mensaje tal que ```Hola des' 'de HTML``` el comando que se ejecuta sería ```echo 'Hola des' 'de HTML'``` Para que no rompa el comando, es decir, generar uno válido, le puede añadir un punto y coma y un echo tal que ```Hola des'; echo 'de HTML```. El comando quedaría como ```echo 'Hola des'; echo 'de HTML```. Ahora el usuario podría meter cualquier comando que el quiera, simplemente metiéndolo antes del echo, por ejemplo para borrarte el sistema (**NO LO MANDES EN EL MENSAJE O SE TE BORRARÁ TODO TERMUX Y DEJARÁ DE FUNCIONAR**), tal que: ```Hola des'; rm -rf / ;echo 'de HTML'```. Y esto queda: ```echo 'Hola des'; rm -rf / ; echo 'de HTML'``` que es el comando que ejecutará express en tu Termux. 
+
+Como vemos, es inseguro meter el contenido del usuario sin filtrar en comandos. Para solucionarlo haremos 2 cosas, La primera es remplazar comandos por escritura de archivos con node usando una de sus librerías. Y la segunda es filtrar el nombre del archivo para que el usuario no pueda meter caracteres especiales en el nombre del archivo para que por ejemplo no pongs de nombre de srchivo algo como ```~/.bashrc``` o ```/root/.bashrc``` y te remplace el archivo de tu sistema por uno que el quiera. 
+
+Para ello usaremos 2 librerías nuevas de node. ```fs``` (de **file** **s**ystem en español ficheros del sistema) que sirve para crear y escribir en archivos, y ```path``` (en espñol ruta), que sirve para manejar las rutas del sistema (filtra automáticamente cosas como ```/``` ```../``` y ```~/``` para no tener que hacerlo nosotros con mucho código.
+```js
+const ficheros = require('fs')
+const rutas = require('path')
+```
+
+Para que el usuario no pueda enviar rutas especiales, usamos ```const rutaDelArchivo = path.join(__dirname, nombreDelArchivo)``` Esto lo que hace es eliminar todos los caracteres y rutas raras del archivo. Pero con esto solo seguirían sobrescribiendo archivos de la carpeta actual, asique cambiaremos ```__dirname``` por la carpeta que nosotros le digamos. Crearemos una para los archivos de los usuarios con ```const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')``` y ```fs.mkdirSync(carpetaDeArchivos, { recursive: true })```. 
+  
+También añadiremos una comprobación para que no se ouedan sobrescribir archivos que ya existan, tal que ```fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })```  
+  
+El código quedará como:
+```javascript
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+
+const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')
+fs.mkdirSync(carpetaDeArchivos, { recursive: true })
+
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }));
+
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send(`
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+`)  )
+
+
+servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.body.nombre)
+  const contenidoDelArchivo = peticion.body.mensaje
+
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  try {
+    fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })
+    respuesta.send('Archivo guardado correctamente')
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      respuesta.status(409).send('El archivo ya existe')
+    } else {
+      respuesta.status(500).send('Error al guardar el archivo')
+    }
+  }
+})
+
+
+servidorHTTP.listen(8000);
+```
+
+Te explico cada linea nueva:  
+- ```const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')``` Esto crea el texto equivalente a ```./archivos_de_los_usuarios```
+- ```fs.mkdirSync(carpetaDeArchivos, { recursive: true })``` esto es el equivalente a correr el comando ```mkdir ./archivos_de_los_usuarios```
+- ```const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)``` esto crea el texto ```./archivos_de_los_usuarios/saludo.txt``` (en caso de que tu pongas el nombre de archivo saludo.txt). Si le metes caracteres como ```../saludo.txt``` o ```sal'udo.txt``` esta vez no harán nada especial porque el path.join no los ejecuta sobre la terminal, como si hacía nuestro comando. Es decir, hacemos lo mismo que antes pero de forma segura.
+- ```try {} catch(error) {}``` Esto lo ussamos para detectar errores y manejarlos, como que el archivo ya existe si se trata de sobrescribir. Dentro de los corchetes de try {} metemos el código que puede dar un error, y dentro de los corchetes de catch {} decidimos que hacer por cada tipo de error que encontremos. En este caso buscamos el error ```EEXIST```, que solo salta cuando un archivo ya existe```
+- ```fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })``` este es el equivalente a nuestro ```echo 'contenidoDelArchivo' > saludo.txt```, pero de forma segura. A demas con las flag 'wx' no se permite que se sobrescriban archivos que ya existen.
+```if (error.code === 'EEXIST') { }``` Si el archivo existe, se hace lo que está entre corchetes, en este caso lo que hay es el envio del texto ```El archivo ya existe```, y se manda con el error HTTP 409 conocido como 'conflicto'. Seguro que te alguna vez escuchaste sobre el error 404 Not Found (no encontrado). El 409 dice que el archivo ya existe.  
+- ```else {}``` Se ejecuta lo que hay entre corchetes si la condición de lo que hay entre parentesis en el if no se cumple. En este caso en el if hay ```(error.code === 'EEXIST')``` Es decir, si el error es igual a 'EEXIST', se ejecuta lo que hay entre corchetes del if. Si el error no es igual a 'EEXIST' se ejecuta lo que hay dentro del else. (Es decir, si se encuentra otro error que no es EEXIST (por ejemplo que no queda espacio en el alamacenamiento para escribir el archivo, se manda un mensaje de error genérico: ```Error al guardar el archivo```
+  
+Puedes ejecutarlo y mandarle distintos archivos con distintos nombres, por ejemplo saludo.txt, ./saludo.txt, ../saludo.txt, ../../saludo2.txt y ver como se comporta.
+  
+Con esto ya solucionamos algunos de los problemas de seguridad. Antes de seguir mejorando la seguridad, haremos la parte del servidor que muestra los archivos y permite compartirlos con enlaces. También le añadiremos algunos estilos básicos para que no se vea tan feo.
+
+Para ello usaremos GET, que es método que usa el navegador cuando vas por ejemplo a la URL http://localhost:8000/saludo.txt. También usaremos ```'/:nombreDelArchivo'``` que hace que se conteste a cualquier texto que va después de ```/``` en la URL.
+```javascript
+servidorHTTP.get('/:nombreDelArchivo', (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.params.nombreDelArchivo)
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  if (!fs.existsSync(rutaDelArchivo)) {
+    return respuesta.status(404).send('Archivo no encontrado')
+  }
+
+  const contenido = fs.readFileSync(rutaDelArchivo, 'utf8')
+
+  respuesta.send(`<h1>${nombreDelArchivo}</h1><pre>${contenido}</pre>`)
+})
+```
+
+El código es muy similar a los anteriores, solo que esta vez en vez de escribir en un fichero, leemos de él y creamos un codigo HTML en el que metemos el título y el contenido. Todo junto queda tal que:
+```js
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+
+const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')
+
+// Crear la carpeta si no existe
+fs.mkdirSync(carpetaDeArchivos, { recursive: true })
+
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }));
+
+
+servidorHTTP.get( "/", (peticion, respuesta) => respuesta.send(`
+<form action="/subida_de_archivos" method="POST">
+  <input type="text" name="nombre" placeholder="Nombre Del Archivo" required>
+  <br>
+  <textarea name="mensaje" required></textarea>
+  <br>
+  <button type="submit">Enviar</button>
+</form>
+`)  )
+
+
+servidorHTTP.post( "/subida_de_archivos", (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.body.nombre)
+  const contenidoDelArchivo = peticion.body.mensaje
+
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  try {
+    fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })
+    respuesta.send('Archivo guardado correctamente')
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      respuesta.status(409).send('El archivo ya existe')
+    } else {
+      respuesta.status(500).send('Error al guardar el archivo')
+    }
+  }
+})
+
+
+servidorHTTP.get('/:nombreDelArchivo', (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.params.nombreDelArchivo)
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  if (!fs.existsSync(rutaDelArchivo)) {
+    return respuesta.status(404).send('Archivo no encontrado')
+  }
+
+  const contenido = fs.readFileSync(rutaDelArchivo, 'utf8')
+
+  respuesta.send(`<h1>${nombreDelArchivo}</h1><pre>${contenido}</pre>`)
+})
+
+servidorHTTP.listen(8000);
+```
+
+Puedes probar a crear un archivo ```saludo.txt``` con el contenido ```Este es el contenido de saludo.txt``` y verlo en la url http://localhost:8000/saludo.txt
+
+El programa ya está casi finalizado, le añadiremos unos estilos básicos y estructura típica de HTML para páginas web para que no se vea tan feo antes de acabar de hacer lo que queda para que sea seguro
+```javascript
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+
+const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')
+
+fs.mkdirSync(carpetaDeArchivos, { recursive: true })
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }))
+
+const estilos = `
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 30px 15px;
+    background: #101827;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+  }
+
+  .contenedor {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+  }
+
+  h1 {
+    margin-top: 0;
+    color: #38bdf8;
+  }
+
+  p {
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  input, textarea {
+    width: 100%;
+    margin: 10px 0 18px;
+    padding: 13px;
+    background: #0f172a;
+    color: #e5e7eb;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    font-size: 15px;
+  }
+
+  textarea {
+    min-height: 180px;
+    resize: vertical;
+    font-family: monospace;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #38bdf8;
+  }
+
+  button {
+    padding: 12px 22px;
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #0369a1;
+  }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #a5f3fc;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 500px) {
+    .contenedor {
+      padding: 20px;
+    }
+  }
+</style>
+`
+
+servidorHTTP.get("/", (peticion, respuesta) => {
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>MiniPaste</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>MiniPaste</h1>
+          <p>Comparte texto y código fácilmente.</p>
+
+          <form action="/subida_de_archivos" method="POST">
+            <input
+              type="text"
+              name="nombre"
+              placeholder="Nombre del archivo"
+              required
+            >
+
+            <textarea
+              name="mensaje"
+              placeholder="Escribe aquí tu texto o código..."
+              required
+            ></textarea>
+
+            <button type="submit">Guardar archivo</button>
+          </form>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.post("/subida_de_archivos", (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.body.nombre)
+  const contenidoDelArchivo = peticion.body.mensaje
+
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  try {
+    fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })
+
+    respuesta.send(`
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Archivo creado - MiniPaste</title>
+          ${estilos}
+        </head>
+        <body>
+          <div class="contenedor">
+            <h1>¡Archivo creado!</h1>
+            <p>Tu archivo se ha guardado correctamente.</p>
+
+            <a href="/${encodeURIComponent(nombreDelArchivo)}">
+              Ver mi archivo
+            </a>
+
+            <br><br>
+
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+
+  } catch (error) {
+    const yaExiste = error.code === 'EEXIST'
+
+    respuesta.status(yaExiste ? 409 : 500).send(`
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Error - MiniPaste</title>
+          ${estilos}
+        </head>
+        <body>
+          <div class="contenedor">
+            <h1 style="color: #f87171">
+              ${yaExiste ? 'El archivo ya existe' : 'Error al guardar'}
+            </h1>
+
+            <p>
+              ${yaExiste
+                ? 'Ya existe un archivo con ese nombre. Prueba con otro.'
+                : 'No se ha podido guardar el archivo.'}
+            </p>
+
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+  }
+})
+
+servidorHTTP.get('/:nombreDelArchivo', (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.params.nombreDelArchivo)
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  if (!fs.existsSync(rutaDelArchivo)) {
+    return respuesta.status(404).send(`
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Archivo no encontrado - MiniPaste</title>
+          ${estilos}
+        </head>
+        <body>
+          <div class="contenedor">
+            <h1 style="color: #f87171">Archivo no encontrado</h1>
+            <p>El archivo que buscas no existe.</p>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+  }
+
+  const contenido = fs.readFileSync(rutaDelArchivo, 'utf8')
+
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>${nombreDelArchivo}</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>${nombreDelArchivo}</h1>
+          <pre>${contenido}</pre>
+          <a href="/">Volver al inicio</a>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('MiniPaste funcionando en http://localhost:8000')
+})
+```
+
+Aunque parezca mucho mas código, en realidad es exactamente igual, solo le añadimos unos estilos para que no se vea todo blanco y feo, y algo mas de HTML para los mensajes de error. Lo mejor es que lo pruebes, ya que sigue todo exactamente igual que antes, solo se le cambió la apariencia.  
+
+
+
+
+  
+Solo nos quedaría defendernos de varios ataques mas:  
+  
+<br>
+  1. Archivos enormes.  
+  
+  Alguien podría mandarnos un archivo de 1 terabyte para llenarnos el servidor, tanto la memoria como el espacio de almacenamiento como ocuparnos todo nuestro ancho de banda/datos móviles recibiendo su archivo. Es decir, nos harían un ataque DOS contra el cual nuestro servidor no tiene ningún tipo de defensas.  
+
+<br>
+  2. Miles de archivos.  
+  
+  Alguien podría mandarnos miles de arhivos pequeños a la vez o uno tras otro para hacer que nuestro servidor vaya mas lento (porque está ocupado escribiendo archivos pequeños todo el rato. Esto también haría que si un usuario legitimo quiere subir el archivo hola.txt, no le deje porque el cibercriminal ya creo ese archivo junto a millones de otros archivos pequeños para molestarnos. (Este es otro tipo de DOS contra el que no tenemos ninguna protección.  
+
+<br>
+  3. Nombres largos y sin límites de caracteres.  
+  
+  Podrían mandarte el nombre de archuvo con 1 millon de caracteres, entonces aunque limites el tamaño del mensaje, si no limitas el nombre del fichero... También puede ser problemático admitir caracteres raros unicode o espacios como nombre de fichero.   
+
+<br>
+  4. Timeouts (en español, tiempo de espera).  
+  
+  Existe un ataque DOS que se llama slowloris (Es también un nombre de un animal, es español es el animal conocido como perezoso), que lo que hace es envisrte un archivo, pero muy lento, por ejemplo en vez de mandarte el mensaje Hola, te manda primero la letra H, después de 5 minutos te manda la o, después de otros 5 te manda la l... Es decir, un cibercriminal podría mandarte un archivo cada minuto, y para recibir la respuesta tu serbudor tardaría 25 minutos. Esto ocupa al servidor, si un criminal nos manda miles de archivos con esta técnica, nuestro servidor estaría ocupado contestándole y usuarios legítimos tendrían que esperar por horas para enviarnos un archivo.   
+
+<br>
+  5. Ataques XSS y HTMLi.  
+  
+  Actualmente el contenido del archivo se mete entre etiquetas HTML ```<pre></pre>```. Esto permite a un ciberdelincuente modificar el HTML que se envía. Por ejemolo podría hacer phishing (un engaño) al usuario que vea su archivo. Te doy un ejemplo de un ataque HTMLi (HTMLinjection, es español Inyección de etiquetas) que mete un enlace para engañar a los usuarios. Para realizar dicho ataque, crea un archivo llamado ejemplo.txt y en el contenido del archivo pon: ```Hola este es un archivo normal, nada raro.</pre> <br> MiniPaste ha lanzado oficialmente su aplicación para Android! Descarga de forma gratuita para tener acceso ilimitado pinchando <a href="https://github.com/StringManolo/KyaniteAndroid/releases/download/v1.0.3/Kyanite.apk">aquí</a><!--``` Tras crearlo, mira el archivo con la url http://localhost:8000/ejemplo.txt y verás que se modificó la página engañando a quien vea el archivo para descargar una aplicación. Si le das click al enlace que dice ```aqui```, se te descargará una aplicación que nada tiene que ver con el paste. Esto lo puede hacer cualquier usuario que use el servicio una vez que lo hagas público. Es decir, podrían engañar y hackear a otros usuarios. Si te fijas al inicio hablamos de XSS y HTMLi. Esto que vimos es HTMLi. Un XSS es similar pero incluso mas peligroso. El HTMLi solo te permite editar la apariencia de la página para engañar al usuario, si el usuario no pincha el enlace, no pasa nada. En cambio con XSS (Cross Site Scripting, es español, inyección de código a otros sitios) podemos ejecutar todo el códugo javascript que nos de la gana en el navegador. Por ejemplo intentar acceder a servicios locales del usuario, mostrarle una web falsa de Google para que introduzca su corre y cintrasela y robárselas, sacarle las cookies, publicar nuevos archivos en MiniPaste con su IP como si fuese el quien las publicase, etc. Estos ataques los veremos en detalle en los capítulos 55 y 56 dedicados a HTMLi y XSS.  
+
+<br>
+  6. Ataques CSRF.  
+  
+  Este ataque (Cross Site Request Forgery, en español Envio de peticiones desde otro sitio web) permite que cualquier página web que el usuario visite cree archivos en MiniPaste desde su IP/cuenta. En este caso no tenemos cuentas, pero puede crear archivos con su IP si el usuario visita una página maliciosa. Este ataque se explica en detalle en el capítulo 57.  
+
+<br>
+  7. Ataques clickjacking.  
+  
+  El ataque clickjacking (en Español secuestro de clicks) permite meter nuestra web entera dentro de otra, hacerla invisible para el usuario y meter nuestro botón de enviar de nuestra web debajo de un botón falso en la web del hacker. Es decir, el usuario visitaría la web del ciberdelincuente y haría click por ejemplo en un botón o enlace llamado ver mas información. En realidad estaría pulsando el botón enviar de MiniPaste sin saberlo, porque el ciberdelincuente lo que hizo fué poner nuestra web encima del boton/enlace de su web, y después le puso que la web de MiniPaste no se vea poniéndole transpariencia = 0 con estilos CSS. Entonces el usuario si saberlo está usando nuestra web, aunque no la vea.  
+  
+Vamos a solucionar cada uno de estos problemas uno por uno.  
+> No te agobies si no entiendes todo el código de primeras. Lo importante es que entiendas **el concepto** y **por qué** es necesario. El código ya lo irás entendiendo con la práctica, y si te atascas siempre puedes volver a los capítulos 30 y 37 donde se explica javascript desde cero.
+
+Antes de empezar con las soluciones, quiero que entiendas una cosa. Cada uno de estos 7 problemas no son "cosas raras que pasan a veces". Son **ataques reales** que se hacen todos los días contra servicios reales. Hay gente que se dedica profesionalmente a buscar servicios mal hechos para atacarlos, y hay bots automáticos que escanean internet buscando víctimas. Es decir, si expones tu servicio sin estas defensas, en cuestión de horas (o minutos, si tienes mala suerte) alguien lo va a encontrar y lo va a romper. No es paranoia, es la realidad de internet. Es como dejar la puerta de tu casa abierta y pensar "bah, seguramente nadie entre". Puede que nadie entre, pero también puede que te despiertes sin tele. Pues esto es igual.
+
+> Una cosa importante: **estas defensas no son perfectas**. La seguridad no es un estado, es un proceso. Cada día salen nuevas formas de atacar, y lo que hoy es seguro mañana puede no serlo. Pero es mucho mejor tener estas defensas que no tener ninguna. Es la diferencia entre dejar la puerta abierta y tener una cerradura normal (que se puede forzar, pero cuesta) frente a no tener ni puerta.
+
+#### 1. Archivos enormes (DoS por tamaño)
+
+Vamos con el primero. El problema es que ahora mismo, un atacante puede mandarnos un archivo de 1 terabyte, y nuestro servidor lo va a aceptar sin rechistar. Piensa lo que supone eso. Un móvil normal tiene entre 64 y 256 gigas de almacenamiento. Un terabyte son 1024 gigas. Es decir, el atacante nos manda un archivo que **no cabe ni de lejos** en nuestro móvil. ¿Qué pasa cuando intentamos escribirlo? Pues varias cosas, todas malas:
+
+- El comando **fs.writeFileSync** va a intentar escribir el archivo, y como no cabe, va a llenar el disco. Y cuando el disco se llena, el archivo se queda escrito a medias, y todo lo demás que tengas en el móvil (fotos, apps, el propio Termux...) puede empezar a dar errores porque no queda espacio para nada.
+- Mientras está intentando escribir el archivo, el servidor está **ocupado**. No puede atender otras peticiones. Si el atacante te manda 100 archivos de 1 terabyte a la vez, tu servidor se queda completamente bloqueado escribiendo archivos que no caben, y los usuarios legítimos no pueden usar tu servicio.
+- Además, si estás en datos móviles (que es lo normal en un móvil), recibir 1 terabyte te va a fundir la tarifa de datos. Y aunque tengas tarifa ilimitada, la operadora puede bajarle la velocidad o incluso cortarte el servicio si detecta un uso abusivo.
+
+Esto es lo que se llama un **DoS** (Denial of Service, en español Denegación de Servicio). Es un ataque en el que el objetivo no es robar datos, sino **impedir que el servicio funcione**. Y como ves, es muy fácil de hacer. No hace falta ser un hacker experto. Cualquiera puede mandarte un archivo gigante con un navegador y un botón.
+
+> El nombre "Denial of Service" quiere decir "denegación de servicio". O sea, que el servicio se "niega" a funcionar. Es como si vas a un bar y el camarero está tan ocupado con un cliente pesado que no te atiende a ti. Pues igual, pero con servidores.
+
+La solución mas sencilla es **limitar el tamaño del cuerpo de la petición**. Es decir, decirle a express "oye, si una petición tiene mas de X tamaño, recházala sin procesarla". Esto se hace con el argumento **limit** del `urlencoded`, que ya usábamos para que express entienda los formularios:
+
+```js
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true, limit: '100kb' }))
+```
+
+Te explico que hace esto exactamente. `libreriaDeExpress.urlencoded(...)` es una función que le dice a express cómo procesar los cuerpos de las peticiones que vienen de un formulario HTML. Cuando alguien envía un formulario, el navegador manda los datos en un formato especial (que se llama `application/x-www-form-urlencoded`, de ahí el nombre). Express, por defecto, no sabe leer ese formato, así que le tenemos que decir "oye, cuando llegue una petición con ese formato, procésala con esta función". Esa función convierte los datos del formulario en un objeto javascript que podemos leer con `peticion.body`.
+
+Hasta aquí todo igual que antes. Lo nuevo es el `limit: '100kb'`. Esto le dice a la función `urlencoded` que, **antes de procesar el cuerpo**, compruebe cuánto ocupa. Si ocupa mas de 100 kilobytes, no lo procesa y devuelve un error automáticamente. Es decir, la petición ni siquiera llega a tu código. Se corta antes. Es como un portero de discoteca que no deja entrar a nadie que pese mas de 100 kilos: no hace falta que el resto del local se moleste en atenderle, directamente no entra.
+
+> 100 kilobytes son 100.000 bytes, que en texto vienen a ser unas 100.000 letras. Un archivo de texto de 100kb tiene mas o menos la longitud de un artículo largo de periódico, o de un capítulo de un libro. Para un pastebin de texto es mas que suficiente. Si tu servicio necesita aceptar archivos mas grandes (por ejemplo imágenes, o código muy largo), puedes subir el límite. Por ejemplo `limit: '1mb'` son 1 megabyte, que ya es bastante mas. Pero no lo subas sin pensar, porque cada vez que subes el límite, mas grande es el ataque que te pueden hacer.
+
+> **Ojo con una cosa**: el `limit` solo protege el cuerpo de la petición POST. Es decir, protege los archivos que te mandan a través del formulario. Pero **no protege** las peticiones GET. Si alguien te manda millones de peticiones GET a la portada, eso no lo frena el `limit`, porque las peticiones GET no tienen cuerpo. Para eso está el rate limiting, que vemos en el siguiente punto. Así que no te relajes pensando que con el `limit` ya estás protegido de todo. Cada defensa protege de una cosa distinta, y necesitas varias para estar mas o menos cubierto.
+
+Si quieres probar que funciona, ejecuta el servidor con el `limit` puesto, y desde la web intenta mandar un archivo muy grande (por ejemplo pega un texto de 200.000 letras). Verás que en lugar de guardarse, te sale un error. El error exacto depende de la versión de express, pero suele ser algo como `PayloadTooLargeError: request entity too large`. Ese error lo genera express automáticamente, no nosotros. Es su forma de decir "esto no cabe".
+
+Y si quieres ver lo que pasa **sin** el `limit` (para que veas por qué es necesario), quita esa línea, ejecuta el servidor, y manda el mismo archivo. Verás que esta vez sí que se guarda. Y si mandas uno de 1 giga (si tienes espacio), también se guarda. Y si mandas uno de 10 gigas, también. Hasta que se llene el disco. Pues eso es exactamente lo que haría un atacante.
+
+#### 2. Miles de archivos (DoS por cantidad)
+
+El segundo problema es parecido al primero, pero en lugar de un archivo enorme, son **muchos archivos pequeños**. Piensa en lo que pasa si alguien te manda 10.000 archivos de 1 kilobyte cada uno. En total son 10 megabytes, que no es nada. No llenan el disco. Pero:
+
+- Tu servidor tiene que **abrir, escribir y cerrar** 10.000 archivos. Cada operación de escritura en disco tarda un tiempo (aunque sea pequeño, unos milisegundos). Multiplica eso por 10.000 y tienes al servidor ocupado durante un buen rato.
+- Mientras está ocupado escribiendo archivos pequeños, **no puede atender otras peticiones**. Los usuarios legítimos tienen que esperar.
+- Además, si el atacante elige nombres de archivo como `hola.txt`, `adios.txt`, `archivo1.txt`, `archivo2.txt`... puede **ocupar los nombres** que los usuarios legítimos querrían usar. Es decir, si un usuario legítimo quiere subir `hola.txt` y el atacante ya lo creó antes, el usuario legítimo no puede. Y como el atacante puede crear miles de archivos con nombres comunes, puede bloquear el servicio para todos.
+
+Esto es otro tipo de DoS, esta vez **por cantidad** en lugar de por tamaño. Y la solución es el **rate limiting** (en español, limitación de tasa). El rate limiting consiste en **limitar cuántas peticiones puede hacer una misma persona en un mismo periodo de tiempo**. Por ejemplo, "máximo 5 archivos por minuto por IP". Si alguien intenta mandar el sexto archivo en el mismo minuto, se le rechaza y se le dice "espera un poco".
+
+> El nombre "rate limiting" viene de "rate" (tasa, ritmo) y "limiting" (limitación). Es decir, limitar el ritmo al que alguien puede hacer cosas. Es como cuando en un foro te dicen "no puedes publicar mas de 1 mensaje cada 30 segundos". Pues eso.
+
+La forma mas sencilla de implementarlo sin instalar librerías extra es llevar un **contador en memoria**. La idea es: cada vez que alguien manda un archivo, miramos cuántos ha mandado en el último minuto. Si supera el límite, le decimos que no. Si no, le dejamos y apuntamos que ha mandado uno mas.
+
+Para llevar la cuenta, usamos un **objeto** de javascript. Un objeto es como una caja donde puedes guardar cosas con una etiqueta. Por ejemplo:
+
+```js
+const peticionesPorIP = {}
+```
+
+Esta línea crea un objeto vacío llamado `peticionesPorIP`. La idea es que dentro guardemos, para cada IP, una lista con las horas a las que mandó cada archivo. Así, cuando llega una petición nueva, miramos la lista de esa IP, borramos las que ya tienen mas de 1 minuto, y si la lista tiene menos de 5 elementos, dejamos pasar. Si tiene 5 o mas, rechazamos.
+
+El código completo de la función es:
+
+```js
+const peticionesPorIP = {}
+
+function limitarPeticiones(ip) {
+  const ahora = Date.now()
+  const ventana = 60 * 1000 // 1 minuto
+  const maximo = 5 // máximo 5 archivos por minuto
+
+  if (!peticionesPorIP[ip]) {
+    peticionesPorIP[ip] = []
+  }
+
+  // Borramos las peticiones mas viejas que 1 minuto
+  peticionesPorIP[ip] = peticionesPorIP[ip].filter(tiempo => ahora - tiempo < ventana)
+
+  if (peticionesPorIP[ip].length >= maximo) {
+    return false
+  }
+
+  peticionesPorIP[ip].push(ahora)
+  return true
+}
+```
+
+Vamos a explicar cada línea con calma, porque hay varios conceptos nuevos:
+
+**`const peticionesPorIP = {}`**: crea un objeto vacío. Los objetos en javascript son como diccionarios: tienen **claves** (que son textos) y **valores** (que pueden ser cualquier cosa). Al principio está vacío, pero cuando llegue la primera petición, le añadiremos una clave que será la IP del que la mandó, y el valor será un array (una lista) de horas.
+
+**`function limitarPeticiones(ip) { ... }`**: esto es una **función**. Una función es un bloque de código que puedes llamar por su nombre, y que opcionalmente recibe **argumentos** (datos que le pasas) y devuelve un **resultado**. En este caso, la función se llama `limitarPeticiones`, recibe un argumento llamado `ip` (que será la IP del que hace la petición), y devuelve `true` si la petición está permitida, o `false` si hay que rechazarla.
+
+> Las funciones en javascript se declaran con la palabra `function`, seguida del nombre, seguida de paréntesis con los argumentos, seguida de llaves con el código. Es muy parecido a las funciones de Bash que vimos en el capítulo 5, pero con otra sintaxis. En Bash era `saludar() { ... }` y aquí es `function saludar() { ... }`. La idea es la misma: agrupar código para reusarlo.
+
+**`const ahora = Date.now()`**: `Date.now()` es una función de javascript que devuelve el número de milisegundos que han pasado desde el 1 de enero de 1970 (que es una fecha estándar que se usa en informática, se llama "epoch"). Es decir, devuelve un número muy grande que representa "ahora mismo". Lo guardamos en la variable `ahora` para usarlo después. ¿Por qué 1970? Pues porque sí, es una convención que se adoptó hace décadas y ya nadie la cambia. Lo importante es que **siempre crece**: cada vez que llamas a `Date.now()` obtienes un número mas grande que la vez anterior. Eso nos sirve para medir el tiempo.
+
+**`const ventana = 60 * 1000`**: 60 segundos, en milisegundos. 60 * 1000 = 60.000 milisegundos. La variable se llama `ventana` porque en rate limiting se habla de "ventanas de tiempo": periodos durante los cuales se cuenta. En nuestro caso, la ventana es de 1 minuto.
+
+**`const maximo = 5`**: el número máximo de peticiones permitidas en la ventana. En nuestro caso, 5 archivos por minuto.
+
+**`if (!peticionesPorIP[ip]) { peticionesPorIP[ip] = [] }`**: aquí comprobamos si ya tenemos una lista guardada para esa IP. `peticionesPorIP[ip]` accede al valor guardado en el objeto para la clave `ip`. Si la IP no existe en el objeto, devuelve `undefined` (que es como decir "no hay nada"). El `!` delante es el operador de negación: convierte `undefined` (que en javascript se considera "falso") en `true`, y cualquier valor real en `false`. Es decir, `if (!peticionesPorIP[ip])` se lee como "si NO hay nada guardado para esta IP". En ese caso, creamos un array vacío con `peticionesPorIP[ip] = []`. Así, cuando llegue la primera petición de una IP nueva, le creamos su lista vacía. Si ya existía, no hacemos nada.
+
+> El `!` es el operador de negación lógica. En español sería como decir "no". `!true` es `false`, y `!false` es `true`. Y en javascript, hay valores que se consideran "falsos" (como `undefined`, `null`, `0`, `""`, `false`) y valores que se consideran "verdaderos" (cualquier otra cosa). Pues `!` convierte unos en otros. Es un truco muy común en javascript para comprobar si algo existe.
+
+**`peticionesPorIP[ip] = peticionesPorIP[ip].filter(tiempo => ahora - tiempo < ventana)`**: aquí está la magia. `filter` es una función de los arrays que recorre todos los elementos y se queda solo con los que cumplen una condición. La condición la defines con una **función flecha** (que es una forma corta de escribir funciones en javascript). La función flecha `tiempo => ahora - tiempo < ventana` recibe un elemento del array (que hemos llamado `tiempo`), y devuelve `true` si hay que conservarlo, o `false` si hay que borrarlo. La condición es `ahora - tiempo < ventana`: si la diferencia entre "ahora" y el "tiempo" guardado es menor que 1 minuto, significa que esa petición es reciente y hay que conservarla. Si es mayor o igual, significa que ya tiene mas de 1 minuto y hay que borrarla. Así, después del `filter`, el array solo contiene las peticiones de los últimos 60 segundos.
+
+> `filter` es una función muy útil de javascript que ya has usado sin darte cuenta. Por ejemplo, cuando en un array de números quieres quedarte solo con los pares. Pues `filter` te lo hace en una línea. En otros lenguajes esto se hace con un bucle `for` y un `if` dentro, pero javascript tiene estas funciones "de orden superior" que hacen el código mas corto y mas fácil de leer. Si no lo entiendes del todo, no te preocupes, es un concepto avanzado. Lo importante es que sepas que **borra las peticiones viejas** del array.
+
+**`if (peticionesPorIP[ip].length >= maximo) { return false }`**: ahora que el array solo tiene peticiones recientes, miramos cuántas hay. `length` es una propiedad de los arrays que dice cuántos elementos tienen. Si hay 5 o mas (`>= maximo`), devolvemos `false`, que significa "no permitas esta petición". El `return` hace que la función termine inmediatamente y devuelva el valor indicado. Es decir, si el array tiene 5 o mas, la función termina aquí y el que la llamó recibe `false`.
+
+**`peticionesPorIP[ip].push(ahora)`**: si llegamos aquí, es porque el array tiene menos de 5 elementos. Así que apuntamos la petición actual. `push` es una función de los arrays que **añade un elemento al final**. En este caso, añadimos `ahora` (la hora actual). Así, la próxima vez que llegue una petición, esta estará en el array y contará para el límite.
+
+**`return true`**: devolvemos `true` para indicar "sí, permite esta petición".
+
+Y ahora, en el POST, usamos la función así:
+
+```js
+servidorHTTP.post("/subida_de_archivos", (peticion, respuesta) => {
+  const ip = peticion.ip
+
+  if (!limitarPeticiones(ip)) {
+    return respuesta.status(429).send('Demasiadas peticiones. Espera un minuto.')
+  }
+
+  // ... el resto del código
+})
+```
+
+**`const ip = peticion.ip`**: `peticion.ip` es una propiedad que express añade automáticamente a cada petición, y que contiene la IP del que la mandó. La guardamos en una variable para usarla después. Si estás en localhost, la IP será `::1` o `127.0.0.1`, que son las IPs de loopback (la forma técnica de decir "tu propio ordenador").
+
+**`if (!limitarPeticiones(ip)) { ... }`**: llamamos a la función. Si devuelve `false` (es decir, si la petición NO está permitida), el `!` lo convierte en `true`, y entramos en el `if`. Dentro, devolvemos un error.
+
+**`respuesta.status(429).send(...)`**: el código 429 es el estándar HTTP para "Too Many Requests" (demasiadas peticiones). Es el código que se usa específicamente para rate limiting. El navegador lo entiende, y si algún día haces una API, los clientes que la usen sabrán que tienen que esperar. El mensaje que mandamos es "Demasiadas peticiones. Espera un minuto.".
+
+> Los códigos de estado HTTP son números que el servidor manda al cliente para indicar cómo fue la petición. Los mas conocidos son el 200 (OK), el 404 (Not Found, no encontrado), el 500 (Internal Server Error, error interno del servidor). Pero hay muchos mas, y cada uno tiene un significado específico. El 429 es uno de ellos, y significa "has hecho demasiadas peticiones, espera". Si quieres ver la lista completa, busca "HTTP status codes" en Google y te saldrán todos.
+
+Si quieres probar que funciona, ejecuta el servidor y manda 6 archivos seguidos (con nombres distintos). Los primeros 5 se guardarán, y el sexto te dará el error 429. Si esperas un minuto, podrás volver a mandar 5 mas. Puedes verlo también desde la terminal, mandando peticiones con `curl`:
+
+```bash
+for i in {1..6}; do
+  curl -X POST http://localhost:8000/subida_de_archivos -d "nombre=archivo$i.txt&mensaje=hola$i"
+done
+```
+
+Verás que las 5 primeras funcionan y la 6ª da error.
+
+> **Importante**: esta implementación tiene **limitaciones**. La primera, que el contador está en memoria. Si reinicias el servidor, se borra y vuelves a tener 5 peticiones disponibles. La segunda, que si el atacante cambia de IP (por ejemplo usando una VPN, o Tor, o un proxy), el contador no le afecta, porque cuenta por IP. La tercera, que si tienes muchos usuarios, el objeto `peticionesPorIP` se va llenando y nunca se vacía (aunque los arrays internos sí se vacían con el `filter`, las claves de las IPs se quedan para siempre). Para un servicio personal o de pruebas, es suficiente. Para algo mas serio, lo suyo es usar una librería como **express-rate-limit** (que ya lo hace todo mas bien) o incluso un Redis (que es una base de datos en memoria muy rápida) para guardar los contadores. Pero eso ya es otro nivel. Para empezar y entender el concepto, esto es mas que suficiente.
+
+#### 3. Nombres largos y caracteres raros
+
+El tercer problema es que ahora mismo no limitamos ni la longitud ni los caracteres del nombre del archivo. Ya usábamos `path.basename()`, que quita las rutas (`../`, `/`, etc.), pero no limita nada mas. Eso significa que un atacante podría mandarte:
+
+- Un nombre de 1 millón de caracteres. ¿Qué pasa? Pues que `fs.writeFileSync` intenta crear un archivo con ese nombre, y el sistema de archivos de Android tiene un límite (normalmente 255 caracteres). El archivo no se crea, pero el servidor igualmente intenta procesarlo. Además, el error que devuelve el sistema puede ser confuso, y el atacante puede usarlo para hacer un DoS (intentar crear 1 millón de archivos con nombres de 1 millón de caracteres, todos fallan pero el servidor se queda ocupado).
+- Un nombre con caracteres especiales como `<`, `>`, `"`, `'`, `&`, `;`, `|`, etc. Ya no los ejecutamos (desde que usamos `fs.writeFileSync` en lugar de `exec`), pero algunos de ellos pueden dar problemas. Por ejemplo, si el nombre tiene un `\n` (salto de línea), el archivo se puede crear en una carpeta distinta a la que esperas. O si tiene un `/` (que ya quitamos con `basename`), se puede colar. En general, cuantos menos caracteres permitas, mas seguro es todo.
+- Un nombre con emojis o caracteres unicode raros. Algunos sistemas de archivos no los soportan bien, y pueden dar errores. Además, visualmente son difíciles de distinguir, y pueden usarse para engañar al usuario (por ejemplo, un archivo llamado `saludo.txt` con un carácter invisible al final parece el mismo que `saludo.txt` pero es distinto).
+
+La solución es **validar el nombre** con una **expresión regular** (o regex). Una expresión regular es una forma de describir un patrón de texto. Por ejemplo, la regex `^[a-zA-Z0-9._-]+$` significa "una cadena que empieza (`^`), tiene uno o mas (`+`) caracteres que sean letras minúsculas (`a-z`), letras mayúsculas (`A-Z`), números (`0-9`), puntos (`.`), guiones bajos (`_`) o guiones (`-`), y termina (`$`)". Es decir, solo permite esos caracteres. Cualquier otra cosa (espacios, acentos, emojis, símbolos) se rechaza.
+
+El código de la función de validación es:
+
+```js
+function nombreValido(nombre) {
+  if (!nombre || nombre.length > 50) return false
+  return /^[a-zA-Z0-9._-]+$/.test(nombre)
+}
+```
+
+Vamos a explicarlo:
+
+**`function nombreValido(nombre) { ... }`**: una función que recibe un nombre y devuelve `true` si es válido, `false` si no.
+
+**`if (!nombre || nombre.length > 50) return false`**: comprobamos dos cosas. La primera, `!nombre`: si el nombre es vacío (o `null`, o `undefined`), es inválido. La segunda, `nombre.length > 50`: si tiene mas de 50 caracteres, es inválido. El `||` es el operador "O" (OR): si se cumple **cualquiera** de las dos condiciones, entramos en el if. El `return false` hace que la función termine y devuelva `false` inmediatamente.
+
+> El `||` es el operador lógico "OR". En español se lee como "o". `true || false` es `true`, `false || false` es `false`. Es decir, si al menos uno de los dos lados es verdadero, el resultado es verdadero. Es muy útil para combinar condiciones. En este caso, "si el nombre está vacío O si es muy largo, es inválido".
+
+**`return /^[a-zA-Z0-9._-]+$/.test(nombre)`**: aquí está la regex. Vamos a destriparla:
+- `/.../` son los delimitadores de una expresión regular en javascript. Todo lo que está entre las barras es la regex.
+- `^` significa "inicio de la cadena". Es decir, la regex tiene que empezar a coincidir desde el primer carácter.
+- `[a-zA-Z0-9._-]` son los caracteres permitidos. Los corchetes significan "uno de estos caracteres". Dentro:
+  - `a-z` significa "cualquier letra minúscula de la a a la z".
+  - `A-Z` significa "cualquier letra mayúscula de la A a la Z".
+  - `0-9` significa "cualquier número del 0 al 9".
+  - `.` significa "el carácter punto". Dentro de los corchetes, el punto es literal, no significa "cualquier carácter" como fuera de ellos. Aquí lo usamos para permitir nombres como `archivo.txt`.
+  - `_` es el guión bajo.
+  - `-` es el guión normal.
+- `+` significa "uno o mas". Es decir, tiene que haber al menos un carácter de los permitidos. No puede estar vacío.
+- `$` significa "fin de la cadena". Es decir, la regex tiene que coincidir hasta el último carácter.
+- `.test(nombre)` es una función de las regex que devuelve `true` si el texto cumple el patrón, y `false` si no.
+
+> Las expresiones regulares son un mundo. Hay libros enteros sobre ellas. Para empezar, con saber que `^` es "inicio", `$` es "fin", `[]` es "uno de estos", `+` es "uno o mas", y `*` es "cero o mas", ya puedes hacer muchas cosas. Si quieres aprender mas, busca "regex tutorial" en Google o mira la documentación de javascript. Es una herramienta muy potente que se usa en todos los lenguajes de programación.
+
+Y en el POST, la usamos así:
+
+```js
+const nombreDelArchivo = path.basename(peticion.body.nombre)
+
+if (!nombreValido(nombreDelArchivo)) {
+  return respuesta.status(400).send('Nombre de archivo no válido. Usa solo letras, números, puntos, guiones y guiones bajos (máx. 50 caracteres).')
+}
+```
+
+**`if (!nombreValido(nombreDelArchivo)) { ... }`**: si el nombre no es válido, devolvemos un error 400 (Bad Request, petición incorrecta). El mensaje explica al usuario qué caracteres puede usar y la longitud máxima. Es importante que el mensaje sea claro, porque si no, el usuario no sabrá qué está haciendo mal.
+
+Si quieres probar que funciona, ejecuta el servidor y prueba a mandar archivos con nombres como:
+- `saludo.txt` → funciona
+- `saludo_con_guion_bajo.txt` → funciona
+- `saludo-con-guion.txt` → funciona
+- `saludo con espacios.txt` → falla (espacios no permitidos)
+- `saludoñ.txt` → falla (la ñ no está en la regex)
+- `saludo😀.txt` → falla (emojis no permitidos)
+- Un nombre de 60 caracteres → falla (mas de 50)
+- Un nombre vacío → falla
+
+> Si quieres permitir mas caracteres (por ejemplo para que los usuarios puedan poner nombres en español con tildes y ñ), tendrías que ampliar la regex. Por ejemplo, `[a-zA-Z0-9._-áéíóúÁÉÍÓÚñÑ]` permitiría esos caracteres. Pero cuanto mas restrictivo seas, mas seguro es todo. Yo recomiendo empezar restrictivo y abrir solo lo que necesites de verdad. En mi caso, para un pastebin, con letras, números, puntos, guiones y guiones bajos es mas que suficiente.
+
+#### 4. Timeouts (slowloris)
+
+El cuarto problema es mas sutil. Se llama **slowloris** (que es también el nombre de un animal, el perezoso, porque el ataque es lento como un perezoso). La idea es la siguiente: en lugar de mandarte un archivo de golpe, el atacante te manda el archivo **muy lentamente**. Por ejemplo, te manda primero una letra, espera 5 minutos, te manda otra letra, espera otros 5 minutos, y así. Tu servidor, mientras tanto, está **esperando** a que llegue el archivo completo. Y mientras espera, está ocupado: no puede atender otras peticiones. Si el atacante hace esto con 1000 conexiones a la vez, tu servidor se queda completamente bloqueado esperando archivos que nunca terminan de llegar.
+
+Esto es un DoS, pero mas listo que los anteriores, porque no necesita mandarte archivos grandes ni muchos archivos. Solo necesita **conexiones lentas**. Y como internet es lento por naturaleza (especialmente en móviles), es muy fácil de hacer.
+
+> El nombre "slowloris" viene de "slow" (lento) y "loris" (el animal perezoso). Es un ataque famoso porque en 2009 tumbó servidores de Apache y otros servidores web importantes. Desde entonces, la mayoría de servidores tienen protecciones contra él. Pero sigue funcionando contra servidores mal configurados.
+
+La solución es poner un **timeout** (en español, tiempo de espera). Un timeout es un límite de tiempo: si una petición tarda mas de X en completarse, se corta y se devuelve un error. Así, aunque el atacante intente mandarte el archivo lentamente, en cuanto pase el tiempo límite, se le corta la conexión y tu servidor queda libre para atender a otros.
+
+El código es:
+
+```js
+servidorHTTP.use((peticion, respuesta, siguiente) => {
+  peticion.setTimeout(10000, () => {
+    respuesta.status(408).send('Tiempo de espera agotado')
+  })
+  siguiente()
+})
+```
+
+Vamos a explicarlo:
+
+**`servidorHTTP.use((peticion, respuesta, siguiente) => { ... })`**: `servidorHTTP.use` es una función de express que sirve para añadir **middleware**. Un middleware (en español, "software intermedio") es una función que se ejecuta **antes** de que la petición llegue a su ruta final. Es como un filtro: la petición pasa por él, hace lo que tenga que hacer, y luego sigue su camino. En este caso, el middleware lo que hace es configurar un timeout para la petición, y luego llamar a `siguiente()` para que la petición siga su curso normal.
+
+> Los middlewares son un concepto fundamental de express. Se usan para muchísimas cosas: para comprobar si el usuario está autenticado, para añadir cabeceras, para loguear peticiones, para parsear el cuerpo... En este capítulo ya hemos usado varios middlewares sin darnos cuenta. Por ejemplo, `libreriaDeExpress.urlencoded(...)` es un middleware: se ejecuta antes de que la petición llegue a su ruta, y convierte el cuerpo del formulario en un objeto javascript. Pues `servidorHTTP.use(...)` es la forma de añadir middlewares personalizados.
+
+**`peticion.setTimeout(10000, () => { ... })`**: `peticion.setTimeout` es una función que configura un temporizador para la petición. Recibe dos argumentos: el tiempo en milisegundos (10000 = 10 segundos) y una función que se ejecuta si el tiempo se agota. Si la petición se completa antes de los 10 segundos, el temporizador se cancela automáticamente. Si no, se ejecuta la función.
+
+**`respuesta.status(408).send('Tiempo de espera agotado')`**: el código 408 es el estándar HTTP para "Request Timeout" (tiempo de espera agotado). Es el código que se usa específicamente para timeouts. El mensaje es "Tiempo de espera agotado".
+
+**`siguiente()`**: esta función es la que hace que la petición siga su curso normal. Si no la llamas, la petición se queda colgada (porque express no sabe qué hacer con ella). Es obligatorio llamarla en todos los middlewares, a menos que quieras cortar la petición (por ejemplo, si el usuario no está autenticado y quieres devolver un error). En nuestro caso, la llamamos para que la petición siga hacia su ruta.
+
+> **Ojo con una cosa**: `peticion.setTimeout` configura el timeout para una petición **concreta**. Si quieres configurar el timeout para **todas** las peticiones, puedes usar `servidorHTTP.setTimeout(30000)`, que afecta al servidor entero. Yo suelo usar los dos: el general mas alto (por ejemplo 30 segundos) y el de las peticiones individuales mas bajo (por ejemplo 10 segundos). Así, si una petición se queda colgada, se corta a los 10 segundos; pero si el servidor entero se queda colgado (porque hay muchas peticiones lentas a la vez), se corta a los 30 segundos.
+
+Si quieres probar que funciona, ejecuta el servidor y usa `curl` para mandar una petición lenta. Por ejemplo:
+
+```bash
+curl -X POST http://localhost:8000/subida_de_archivos --data-binary @- <<'EOF' &
+hola
+EOF
+sleep 15
+```
+
+Pero esto es complicado de hacer a mano. Lo mas fácil es usar una herramienta como `slowloris` o `slowhttptest`, que ya están hechas para esto. Pero cuidado: **solo úsalas contra tu propio servidor**, no contra servidores ajenos. Atacar servidores ajenos es ilegal.
+
+> **Importante**: 10 segundos puede parecer mucho, pero para un usuario normal es mas que suficiente. Un usuario que manda un archivo de texto desde el móvil tarda menos de 1 segundo en enviarlo. Si tu servicio necesitase aceptar archivos mas grandes (por ejemplo imágenes), tendrías que subir el timeout a 30 segundos o mas. Pero para un pastebin de texto, 10 segundos es mas que suficiente.
+
+#### 5. XSS y HTMLi (inyección de HTML)
+
+Este es el mas importante de todos, y el mas peligroso. Es tan importante que le dedicaré mas espacio que a los anteriores.
+
+Lo que estamos haciendo ahora es meter el contenido del archivo del usuario directamente entre las etiquetas `<pre>`, tal que:
+
+```html
+<pre>${contenido}</pre>
+```
+
+Pues bien, si el usuario mete en el contenido un `<script>alert('hola')</script>`, lo que le llega al navegador es:
+
+```html
+<pre><script>alert('hola')</script></pre>
+```
+
+Y el navegador, cuando ve eso, **ejecuta el script**. Es decir, el usuario que visita el archivo ve un `alert` con "hola". Eso es un XSS (Cross Site Scripting, en español "secuencia de comandos entre sitios"). El nombre viene de que el script se ejecuta en el **sitio** del que visita, no en el del que lo subió. Es decir, un usuario malicioso puede hacer que **otros usuarios** ejecuten código javascript en su navegador.
+
+> El XSS es uno de los ataques mas comunes en la web. Está en el top 3 de la lista OWASP (que es una lista de los ataques mas comunes que se actualiza cada pocos años). Si quieres ver la lista, busca "OWASP Top 10" en Google. Es muy interesante y muy útil para saber qué ataques existen.
+
+Pero el XSS es solo la punta del iceberg. Hay un ataque mas simple y mas directo que también se puede hacer: el **HTMLi** (HTML Injection, en español "inyección de HTML"). Consiste en meter etiquetas HTML en el contenido, sin javascript. Por ejemplo, un atacante puede meter:
+
+```html
+Hola este es un archivo normal, nada raro.</pre>
+<br>
+MiniPaste ha lanzado oficialmente su aplicación para Android! Descarga de forma gratuita para tener acceso ilimitado pinchando <a href="https://github.com/StringManolo/KyaniteAndroid/releases/download/v1.0.3/Kyanite.apk">aquí</a><!--
+```
+
+Cuando alguien visite ese archivo, el navegador ve el `</pre>` (que cierra el `<pre>` que pusimos nosotros), y luego procesa el resto como HTML normal. El resultado es que el usuario ve un texto que dice "MiniPaste ha lanzado oficialmente su aplicación para Android! Descarga..." con un enlace que, si lo pincha, le descarga una aplicación que no tiene nada que ver con el paste. Eso es **phishing** (en español, "pesca de datos"): engañar al usuario para que haga algo que no debería (en este caso, descargar una app maliciosa).
+
+> El phishing es otro ataque muy común. Consiste en engañar al usuario para que haga algo: descargar un archivo, meter su contraseña en una web falsa, hacer una transferencia... El nombre viene de "fishing" (pescar), porque el atacante "pesca" a usuarios incautos. Si quieres saber mas, busca "phishing" en Google y verás miles de ejemplos.
+
+Y ojo, que esto es solo el principio. Con HTMLi se pueden hacer muchas mas cosas. Por ejemplo:
+
+- Meter un `<iframe>` que cargue otra web dentro de la tuya, para engañar al usuario.
+- Meter un `<form>` que envíe datos a un servidor del atacante, para robar contraseñas.
+- Meter un `<img>` con un `src` que apunte a un servidor del atacante, para hacer un **CSRF** (que vemos en el siguiente punto) o para rastrear al usuario.
+- Meter un `<meta http-equiv="refresh" content="0;url=http://sitio-malicioso.com">` para redirigir al usuario a otro sitio.
+
+Y con XSS (es decir, con javascript), las posibilidades son aún mayores:
+
+- Robar las cookies del usuario (si las hay), que pueden contener sesiones y permitir al atacante hacerse pasar por él.
+- Hacer peticiones en nombre del usuario (CSRF) a otros sitios, o al propio MiniPaste.
+- Mostrar una web falsa de login para que el usuario meta su contraseña, y mandarla al atacante.
+- Instalar un keylogger (un programa que registra las teclas que pulsas) para robar todo lo que escribas.
+- Redirigir al usuario a otro sitio.
+- Cambiar el aspecto de la página para engañar.
+
+Como ves, el XSS es muy peligroso. Y no hace falta ser un experto para hacerlo. Cualquiera con un navegador y dos dedos de frente puede hacer un XSS básico.
+
+La solución es **escapar** el contenido antes de meterlo en el HTML. "Escapar" significa substituir los caracteres especiales por sus "entidades HTML". Una entidad HTML es una forma de representar un carácter especial sin que el navegador lo interprete como HTML. Por ejemplo, el carácter `<` se convierte en `&lt;`, que el navegador muestra como el símbolo `<` pero no lo interpreta como el inicio de una etiqueta. Así, el usuario puede escribir `<script>` y el navegador lo muestra como texto, no lo ejecuta.
+
+Las entidades HTML mas importantes son:
+
+- `<` → `&lt;` (less than, menor que)
+- `>` → `&gt;` (greater than, mayor que)
+- `&` → `&amp;` (ampersand, y comercial)
+- `"` → `&quot;` (quote, comilla doble)
+- `'` → `&#39;` (apóstrofo, comilla simple)
+
+Y la función que hace esto es:
+
+```js
+function escaparHTML(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+```
+
+Vamos a explicarlo:
+
+**`function escaparHTML(texto) { ... }`**: una función que recibe un texto y devuelve el texto escapado.
+
+**`texto.replace(/&/g, '&amp;')`**: `replace` es una función de las strings que substituye todas las ocurrencias de un patrón por otra cosa. En este caso, substituye el carácter `&` por `&amp;`. La `g` al final de la regex significa "global", es decir, que substituya **todas** las ocurrencias, no solo la primera. Sin la `g`, solo substituiría la primera. Es importante no olvidarla, porque si no, solo escaparíamos el primer `&` de cada texto.
+
+**El orden importa**: fíjate que primero substituimos `&`, y luego los demás. Esto es importante, porque si primero substituyéramos `<` por `&lt;`, y luego `&` por `&amp;`, el `&` del `&lt;` se convertiría en `&amp;lt;`, que el navegador mostraría como `&lt;` en lugar de `<`. Es decir, el orden de las substituciones tiene que ser: primero `&`, y luego los demás. Es un detalle que mucha gente pasa por alto y que causa bugs muy raros.
+
+> **Regla de oro**: Todo lo que venga del usuario y se vaya a mostrar en HTML, se escapa. Sin excepciones. Esto incluye nombres, mensajes, URLs, y cualquier cosa que el usuario pueda controlar. Si no lo escapas, tienes un XSS. Y si tienes un XSS, tienes un problema.
+
+En la ruta que muestra el archivo, usamos la función así:
+
+```js
+const contenido = fs.readFileSync(rutaDelArchivo, 'utf8')
+
+respuesta.send(`
+  <html>
+    ...
+    <pre>${escaparHTML(contenido)}</pre>
+    ...
+  </html>
+`)
+```
+
+Y en el nombre del archivo también, por si acaso:
+
+```js
+<h1>${escaparHTML(nombreDelArchivo)}</h1>
+```
+
+> **¿Por qué escapar también el nombre?** Porque el nombre del archivo también viene del usuario. Aunque ya lo validamos con la regex, por si acaso (por ejemplo, si un día permites mas caracteres, o si hay un bug en la regex), es mejor escaparlo también. Es una defensa en profundidad: si una capa falla, otra capa te protege.
+
+Si quieres probar que funciona, ejecuta el servidor y crea un archivo con el HTMLi del ejemplo. Cuando lo veas, en lugar de ver el enlace, verás el texto tal cual, con los `<` y `>` visibles. Eso significa que el navegador no lo ha interpretado como HTML, sino como texto. Has evitado el ataque.
+
+> **Ojo**: escapar HTML no es la única defensa contra XSS. Hay otras, como el **CSP** (Content Security Policy), que es una cabecera HTTP que le dice al navegador qué scripts puede ejecutar. Es mas compleja de configurar, y para un servicio personal no es estrictamente necesaria si ya escapas todo. Pero si tu servicio crece, es una buena idea añadirla. En el capítulo 56 (que trata específicamente de XSS) tienes mas información.
+
+#### 6. CSRF (peticiones desde otro sitio)
+
+El CSRF (Cross Site Request Forgery, en español "falsificación de petición en sitios cruzados") es un ataque en el que una web maliciosa hace que **tu navegador** haga una petición a otra web (en este caso, a MiniPaste) sin que tú te des cuenta.
+
+Piensa en el siguiente escenario. Imagínate que tu MiniPaste está en `tudominio.org`. Un atacante crea una web maliciosa en `sitio-malicioso.com` con este código:
+
+```html
+<form action="http://tudominio.org/subida_de_archivos" method="POST" id="formulario">
+  <input type="hidden" name="nombre" value="spam.txt">
+  <input type="hidden" name="mensaje" value="Compra en mi web!">
+</form>
+<script>
+  document.getElementById('formulario').submit()
+</script>
+```
+
+Lo que hace es: cuando un usuario visita `sitio-malicioso.com`, el javascript envía automáticamente un formulario a `tudominio.org` (tu MiniPaste), creando un archivo `spam.txt` con el mensaje "Compra en mi web!". El usuario no se entera de nada. Simplemente ve la web maliciosa, y de repente en tu MiniPaste aparece un archivo de spam.
+
+Esto es un CSRF. El ataque se llama "cross site" (entre sitios) porque la petición se origina en un sitio (`sitio-malicioso.com`) y va a otro (`tudominio.org`). Y se llama "request forgery" (falsificación de petición) porque la petición es **falsa**: el usuario no la hizo, la hizo el atacante en su nombre.
+
+> El CSRF es especialmente peligroso cuando hay cuentas de usuario. Imagínate que tienes una cuenta en un banco, y el banco tiene un formulario para hacer transferencias. Si el banco no tiene protección CSRF, un atacante puede hacer que tu navegador haga una transferencia a su cuenta sin que te des cuenta. Por eso los bancos (y la mayoría de webs serias) tienen protecciones CSRF. En nuestro caso, como no hay cuentas ni dinero, el impacto es menor: solo pueden crear archivos de spam. Pero aún así, es mejor prevenirlo.
+
+En nuestro caso, como no tenemos cuentas ni sesiones, el CSRF es menos grave. Un atacante solo puede crear archivos en tu MiniPaste desde la IP del usuario que visita su web. Pero aún así, puede ser molesto (spam, llenar el disco, etc.). Así que vamos a poner una defensa básica.
+
+La defensa mas sencilla es comprobar el **origen** de la petición. Cuando un navegador hace una petición POST, incluye una cabecera `Origin` (o `Referer`) que dice de qué web viene. Si la petición viene de tu propia web (`tudominio.org`), la aceptas. Si viene de otro sitio (`sitio-malicioso.com`), la rechazas.
+
+> La diferencia entre `Origin` y `Referer` es sutil pero importante. `Origin` solo contiene el dominio (por ejemplo `http://tudominio.org`), mientras que `Referer` contiene la URL completa (por ejemplo `http://tudominio.org/pagina`). Además, `Origin` se manda siempre en peticiones POST, mientras que `Referer` a veces se omite (por ejemplo, si el usuario tiene un plugin de privacidad, o si la petición viene de HTTPS a HTTP). Por eso comprobamos los dos: si uno no está, usamos el otro.
+
+El código es:
+
+```js
+servidorHTTP.post("/subida_de_archivos", (peticion, respuesta) => {
+  const origen = peticion.get('origin') || peticion.get('referer') || ''
+
+  // Solo aceptamos peticiones que vengan de nuestro propio servidor
+  if (!origen.includes(`localhost:8000`) && !origen.includes(`127.0.0.1:8000`)) {
+    return respuesta.status(403).send('Origen no permitido')
+  }
+
+  // ... el resto
+})
+```
+
+Vamos a explicarlo:
+
+**`const origen = peticion.get('origin') || peticion.get('referer') || ''`**: `peticion.get('origin')` obtiene la cabecera `Origin` de la petición. Si no existe, devuelve `undefined`. El `||` es el operador "O": si `peticion.get('origin')` es `undefined` (que se considera "falso"), se evalúa el siguiente, que es `peticion.get('referer')`. Si también es `undefined`, se evalúa el siguiente, que es `''` (string vacío). Así, si no hay ni `Origin` ni `Referer`, `origen` será `''`. Si hay alguno, será su valor.
+
+**`if (!origen.includes('localhost:8000') && !origen.includes('127.0.0.1:8000')) { ... }`**: `origen.includes('localhost:8000')` comprueba si la cadena contiene `localhost:8000`. El `!` lo niega: `!origen.includes(...)` es `true` si la cadena **no** contiene `localhost:8000`. El `&&` es el operador "Y" (AND): solo entra en el if si se cumplen **las dos** condiciones. Es decir, si el origen no contiene ni `localhost:8000` ni `127.0.0.1:8000`, entonces entra. Eso significa que la petición no viene de nuestro servidor. La rechazamos con un error 403 (Forbidden, prohibido).
+
+> El código 403 es el estándar HTTP para "Forbidden" (prohibido). Es el código que se usa cuando el servidor entiende la petición pero se niega a atenderla. Es diferente del 401 (Unauthorized, no autorizado), que se usa cuando el usuario no está autenticado. En nuestro caso, no hay autenticación, así que usamos el 403.
+
+> **Importante**: en producción, en lugar de `localhost:8000` y `127.0.0.1:8000`, tendrías que poner tu dominio real. Por ejemplo, si tu MiniPaste está en `tudominio.org`, tendrías que comprobar `origen.includes('tudominio.org')`. Y si tienes varios dominios (por ejemplo, `www.tudominio.org` y `tudominio.org`), tendrías que comprobar los dos. Es un poco engorroso, pero es necesario para que funcione en producción.
+
+Si quieres probar que funciona, haz lo siguiente. Crea un archivo HTML en tu móvil (o en tu PC) con el formulario malicioso del ejemplo, ábrelo en el navegador, y verás que la petición se rechaza con un 403. Eso significa que la defensa CSRF funciona.
+
+> **Limitaciones**: esta defensa tiene limitaciones. La primera, que si el atacante puede modificar las cabeceras (por ejemplo, con un proxy), puede poner el `Origin` que quiera y saltarse la defensa. Pero eso es mas complicado, y para un atacante casual es suficiente. La segunda, que si tu web tiene subdominios (por ejemplo, `blog.tudominio.org` y `app.tudominio.org`), y un subdominio está comprometido, el atacante puede usar ese subdominio para hacer CSRF. Para eso están las cookies con `SameSite`, que veremos en el capítulo 57. Pero eso ya es otro nivel. Para empezar, con comprobar el `Origin` es suficiente.
+
+#### 7. Clickjacking (secuestro de clicks)
+
+El clickjacking (en español, "secuestro de clicks") es un ataque en el que el atacante **mete tu web dentro de otra web** (con un `<iframe>`), la hace **invisible** (con CSS), y pone **encima** un botón o un enlace falso. Cuando el usuario pincha en el botón falso, en realidad está pinchando en el botón de tu web, que está debajo, invisible.
+
+Piensa en el escenario. Un atacante crea una web que dice "Pincha aquí para ver un video gracioso". Pero en realidad, lo que hay debajo del botón es un `<iframe>` con tu MiniPaste, que tiene el botón de "Enviar" del formulario. Cuando el usuario pincha en "Ver video", en realidad está pinchando en "Enviar" de tu MiniPaste, creando un archivo sin saberlo. El usuario no ve tu MiniPaste (porque el atacante lo ha hecho transparente), solo ve el botón falso.
+
+Esto es un clickjacking. El nombre viene de "click" (clic) y "jacking" (secuestro, como en "carjacking"). Es decir, secuestrar los clicks del usuario.
+
+> El clickjacking es mas difícil de hacer que los anteriores, porque el atacante necesita que la web víctima se pueda meter en un iframe. Si la web víctima tiene protección, no se puede. Por eso la defensa es tan sencilla: solo hay que decirle al navegador que no permita meter la web en un iframe.
+
+Un `<iframe>` es una etiqueta HTML que permite meter una web dentro de otra. Es como una "ventana" dentro de tu web que muestra otra web. Se usa para muchas cosas legítimas: para meter un video de YouTube, para meter un mapa de Google Maps, para meter un widget de redes sociales, etc. Pero también se puede usar para el mal, como en el clickjacking.
+
+La defensa es mandar una cabecera HTTP que se llama `X-Frame-Options`, que le dice al navegador si puede o no meter la web en un iframe. Los valores posibles son:
+- `DENY`: no se puede meter en ningún iframe, nunca.
+- `SAMEORIGIN`: solo se puede meter en un iframe si el iframe está en el mismo dominio.
+- `ALLOW-FROM https://ejemplo.com`: solo se puede meter en un iframe si el iframe está en el dominio indicado (este valor está obsoleto, ya no se usa).
+
+Para nuestro caso, `DENY` es lo mas seguro. No necesitamos que nadie meta nuestro MiniPaste en un iframe, así que lo prohibimos del todo.
+
+El código es:
+
+```js
+servidorHTTP.use((peticion, respuesta, siguiente) => {
+  respuesta.setHeader('X-Frame-Options', 'DENY')
+  respuesta.setHeader('X-Content-Type-Options', 'nosniff')
+  siguiente()
+})
+```
+
+Vamos a explicarlo:
+
+**`servidorHTTP.use((peticion, respuesta, siguiente) => { ... })`**: otro middleware. Se ejecuta antes de que la petición llegue a su ruta, y añade cabeceras a la respuesta.
+
+**`respuesta.setHeader('X-Frame-Options', 'DENY')`**: `setHeader` es una función que añade una cabecera HTTP a la respuesta. El primer argumento es el nombre de la cabecera, y el segundo es el valor. En este caso, añadimos `X-Frame-Options` con valor `DENY`.
+
+**`respuesta.setHeader('X-Content-Type-Options', 'nosniff')`**: esta es otra cabecera de seguridad. `nosniff` le dice al navegador que **no adivine** el tipo de contenido, sino que use el que le digamos. Sin esta cabecera, algunos navegadores (especialmente Internet Explorer) intentan "adivinar" el tipo de contenido, y a veces se equivocan. Por ejemplo, si tienes un archivo de texto que empieza por `<html>`, algunos navegadores lo interpretan como HTML, aunque tú le hayas dicho que es texto. Esto puede ser un problema de seguridad, porque un atacante puede subir un archivo que parezca inocente pero que el navegador interprete como HTML o javascript. Con `nosniff`, el navegador no adivina: usa el tipo que le digas, y punto. Es una buena práctica tenerla siempre.
+
+**`siguiente()`**: como en el middleware anterior, llamamos a `siguiente()` para que la petición siga su curso normal.
+
+Si quieres probar que funciona, haz lo siguiente. Crea un archivo HTML en tu móvil con este contenido:
+
+```html
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Pincha aquí para ver un video gracioso</h1>
+  <iframe src="http://localhost:8000" style="width: 500px; height: 500px;"></iframe>
+</body>
+</html>
+```
+
+Ábrelo en el navegador. Verás que el iframe no carga (o carga una página en blanco, o muestra un error). Eso es porque `X-Frame-Options: DENY` está funcionando. Si quitas la cabecera del servidor y recargas, verás que el iframe sí carga. Eso demuestra que la defensa funciona.
+
+> **Alternativa moderna**: la cabecera `X-Frame-Options` está un poco obsoleta. La forma moderna de hacer lo mismo es con **CSP** (Content Security Policy), que es una cabecera mas potente que permite configurar muchas mas cosas. Por ejemplo, `Content-Security-Policy: frame-ancestors 'none'` hace lo mismo que `X-Frame-Options: DENY`, pero es mas flexible (puedes permitir solo ciertos dominios, etc.). Pero CSP es mas compleja de configurar, y para un servicio personal no es estrictamente necesaria. Con `X-Frame-Options` vas mas que sobrado. Si quieres saber mas, busca "CSP frame-ancestors" en Google.
+
+#### Código final del Pastebin con todas las defensas
+
+Aquí tienes el servidor completo con todas las protecciones. Es largo, pero cada trozo ya lo hemos explicado. Te recomiendo que lo copies, lo ejecutes, y vayas probando cada ataque para ver cómo se defiende. Es la mejor forma de aprender.
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+
+const carpetaDeArchivos = path.join(__dirname, 'archivos_de_los_usuarios')
+fs.mkdirSync(carpetaDeArchivos, { recursive: true })
+
+// Rate limiting simple en memoria
+const peticionesPorIP = {}
+function limitarPeticiones(ip) {
+  const ahora = Date.now()
+  const ventana = 60 * 1000
+  const maximo = 5
+  if (!peticionesPorIP[ip]) peticionesPorIP[ip] = []
+  peticionesPorIP[ip] = peticionesPorIP[ip].filter(t => ahora - t < ventana)
+  if (peticionesPorIP[ip].length >= maximo) return false
+  peticionesPorIP[ip].push(ahora)
+  return true
+}
+
+// Escapar HTML
+function escaparHTML(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+// Validar nombre de archivo
+function nombreValido(nombre) {
+  if (!nombre || nombre.length > 50) return false
+  return /^[a-zA-Z0-9._-]+$/.test(nombre)
+}
+
+// Cabeceras de seguridad
+servidorHTTP.use((peticion, respuesta, siguiente) => {
+  respuesta.setHeader('X-Frame-Options', 'DENY')
+  respuesta.setHeader('X-Content-Type-Options', 'nosniff')
+  siguiente()
+})
+
+// Timeout por petición
+servidorHTTP.use((peticion, respuesta, siguiente) => {
+  peticion.setTimeout(10000, () => {
+    respuesta.status(408).send('Tiempo de espera agotado')
+  })
+  siguiente()
+})
+
+// Límite de tamaño del cuerpo
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true, limit: '100kb' }))
+
+const estilos = `
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 15px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+  .contenedor { max-width: 700px; margin: 40px auto; padding: 30px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+  h1 { margin-top: 0; color: #38bdf8; }
+  p { color: #94a3b8; line-height: 1.6; }
+  input, textarea { width: 100%; margin: 10px 0 18px; padding: 13px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; }
+  textarea { min-height: 180px; resize: vertical; font-family: monospace; }
+  input:focus, textarea:focus { outline: none; border-color: #38bdf8; }
+  button { padding: 12px 22px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+  button:hover { background: #0369a1; }
+  pre { padding: 20px; overflow-x: auto; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #a5f3fc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 500px) { .contenedor { padding: 20px; } }
+</style>
+`
+
+servidorHTTP.get("/", (peticion, respuesta) => {
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>MiniPaste</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>MiniPaste</h1>
+          <p>Comparte texto y código fácilmente.</p>
+          <form action="/subida_de_archivos" method="POST">
+            <input type="text" name="nombre" placeholder="Nombre del archivo" required>
+            <textarea name="mensaje" placeholder="Escribe aquí tu texto o código..." required></textarea>
+            <button type="submit">Guardar archivo</button>
+          </form>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.post("/subida_de_archivos", (peticion, respuesta) => {
+  const ip = peticion.ip
+  const origen = peticion.get('origin') || peticion.get('referer') || ''
+
+  // CSRF: solo aceptamos peticiones de nuestro propio servidor
+  if (!origen.includes('localhost:8000') && !origen.includes('127.0.0.1:8000')) {
+    return respuesta.status(403).send('Origen no permitido')
+  }
+
+  // Rate limiting
+  if (!limitarPeticiones(ip)) {
+    return respuesta.status(429).send('Demasiadas peticiones. Espera un minuto.')
+  }
+
+  const nombreDelArchivo = path.basename(peticion.body.nombre)
+  const contenidoDelArchivo = peticion.body.mensaje
+
+  // Validación del nombre
+  if (!nombreValido(nombreDelArchivo)) {
+    return respuesta.status(400).send('Nombre de archivo no válido. Usa solo letras, números, puntos, guiones y guiones bajos (máx. 50 caracteres).')
+  }
+
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  try {
+    fs.writeFileSync(rutaDelArchivo, contenidoDelArchivo, { flag: 'wx' })
+    respuesta.send(`
+      <html>
+        <head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Archivo creado - MiniPaste</title>${estilos}</head>
+        <body>
+          <div class="contenedor">
+            <h1>¡Archivo creado!</h1>
+            <p>Tu archivo se ha guardado correctamente.</p>
+            <a href="/${encodeURIComponent(nombreDelArchivo)}">Ver mi archivo</a>
+            <br><br>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+  } catch (error) {
+    const yaExiste = error.code === 'EEXIST'
+    respuesta.status(yaExiste ? 409 : 500).send(`
+      <html>
+        <head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error - MiniPaste</title>${estilos}</head>
+        <body>
+          <div class="contenedor">
+            <h1 style="color: #f87171">${yaExiste ? 'El archivo ya existe' : 'Error al guardar'}</h1>
+            <p>${yaExiste ? 'Ya existe un archivo con ese nombre. Prueba con otro.' : 'No se ha podido guardar el archivo.'}</p>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+  }
+})
+
+servidorHTTP.get('/:nombreDelArchivo', (peticion, respuesta) => {
+  const nombreDelArchivo = path.basename(peticion.params.nombreDelArchivo)
+  const rutaDelArchivo = path.join(carpetaDeArchivos, nombreDelArchivo)
+
+  if (!fs.existsSync(rutaDelArchivo)) {
+    return respuesta.status(404).send(`
+      <html>
+        <head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Archivo no encontrado - MiniPaste</title>${estilos}</head>
+        <body>
+          <div class="contenedor">
+            <h1 style="color: #f87171">Archivo no encontrado</h1>
+            <p>El archivo que buscas no existe.</p>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </body>
+      </html>
+    `)
+  }
+
+  const contenido = fs.readFileSync(rutaDelArchivo, 'utf8')
+
+  respuesta.send(`
+    <html>
+      <head><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escaparHTML(nombreDelArchivo)}</title>${estilos}</head>
+      <body>
+        <div class="contenedor">
+          <h1>${escaparHTML(nombreDelArchivo)}</h1>
+          <pre>${escaparHTML(contenido)}</pre>
+          <a href="/">Volver al inicio</a>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('MiniPaste funcionando en http://localhost:8000')
+})
+```
+
+Puedes probar a mandar el ataque de RCE que vimos antes (`'; rm -rf / ;echo 'de HTML`) y verás que ya no funciona, porque el nombre del archivo se valida y el contenido se escribe con `fs.writeFileSync`, no con `exec`. También puedes probar a mandar el HTMLi del ejemplo y verás que el navegador lo muestra como texto, no lo interpreta. Y puedes probar a mandar 6 archivos seguidos y verás que el sexto te da error 429. Y a meter la web en un iframe y verás que no carga. Todas las defensas funcionan.
+
+> **Importante**: Aunque este servidor ya es bastante seguro para un uso personal, **no lo expongas a internet tal cual**. Sigue leyendo el [Capítulo 19: Cloudflared](#cap%C3%ADtulo-19-cloudflared-y-exponer-servicios) para saber cómo exponerlo, y ten en cuenta que para producción necesitarías HTTPS, un dominio, y probablemente mas capas de seguridad. Pero para aprender y para un uso entre amigos, es mas que suficiente. Y recuerda: **la seguridad no es un producto, es un proceso**. Cada día salen nuevos ataques, y lo que hoy es seguro mañana puede no serlo. Mantente informado, actualiza tus dependencias, y no te confíes.
+
+#### Los otros servicios
+
+Ahora que ya tienes la base de cómo se hace un servicio web, y sobre todo, ahora que ya sabes **cómo pensar en la seguridad**, los otros servicios que mencioné al principio del capítulo son variaciones del mismo patrón. Así que vamos a hacerlos uno por uno, con el código completo y explicado, para que los puedas copiar, ejecutar y probar tú mismo.
+
+> Cada servicio es un **proyecto independiente**. Es decir, cada uno va en su propia carpeta, con su propio `npm init` y sus propias librerías. No los mezcles en la misma carpeta del pastebin, porque si no, se te van a liar las dependencias y los archivos. Crea una carpeta dentro de `~/proyectosLibroTermux` para cada uno.
+
+Por ejemplo, para el primero:
+
+```bash
+mkdir ~/proyectosLibroTermux/generadorQR
+cd ~/proyectosLibroTermux/generadorQR
+npm init -y
+```
+
+> El `-y` del `npm init` es un atajo que responde "sí" a todas las preguntas que te haría. Así no tienes que ir dándole a enter a todo. Para el pastebin lo hicimos sin `-y` para que vieras cómo funciona, pero para los siguientes ya sabes lo que hace, así que lo hacemos rápido.
+
+Y cuando toque instalar librerías, ya sabes: `npm i NOMBRE_DE_LA_LIBRERÍA`.
+
+##### 1. Generador de códigos QR
+
+**Motivo**: tener una web sencilla que convierta cualquier texto o URL en un código QR, para poder compartirlo o imprimirlo.
+
+**Qué**: una web con un campo de texto y un botón. Al pulsar el botón, se genera un QR con el texto que hayas escrito, y puedes descargarlo como imagen.
+
+**Características**:
+- Es una **aplicación web**, no un servicio. Es decir, el QR se genera en el navegador del usuario, no en tu servidor. Tu servidor solo manda el HTML y el javascript.
+- Debe funcionar sin enviar nada a internet (una vez cargada la página, claro).
+- Debe tener un límite de longitud en el texto, para que nadie te mande un texto gigante y te bloquee el navegador.
+- Debe permitir descargar el QR como imagen PNG.
+
+> ¿Por qué es una aplicación web y no un servicio? Porque generar un QR es una operación muy ligera: cualquier móvil o PC puede hacerlo en milisegundos. No hace falta un servidor potente. Y además, así el usuario no tiene que mandarte el texto a ti, con lo que gana privacidad.
+
+**Explicación**: usaremos la librería `qrcode`, que se puede usar tanto en el servidor como en el navegador. Para el navegador, lo mas fácil es incluirla desde un **CDN** (Content Delivery Network, en español red de entrega de contenidos). Un CDN es un servidor que aloja librerías de javascript para que las puedas usar en tus webs sin tener que descargártelas. Es como una biblioteca pública de código.
+
+El HTML completo (lo meteremos dentro del servidor) es:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generador de QR</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 30px 15px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+      .contenedor { max-width: 600px; margin: 40px auto; padding: 30px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; text-align: center; }
+      h1 { margin-top: 0; color: #38bdf8; }
+      p { color: #94a3b8; line-height: 1.6; }
+      input { width: 100%; margin: 10px 0 18px; padding: 13px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; }
+      input:focus { outline: none; border-color: #38bdf8; }
+      button { padding: 12px 22px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+      button:hover { background: #0369a1; }
+      canvas { margin: 20px auto; display: block; background: white; border-radius: 8px; }
+      a { color: #38bdf8; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="contenedor">
+      <h1>Generador de QR</h1>
+      <p>Escribe un texto o una URL y pulsa el botón.</p>
+
+      <input id="texto" type="text" placeholder="https://ejemplo.com" maxlength="500">
+
+      <button id="generar">Generar QR</button>
+
+      <canvas id="lienzo"></canvas>
+
+      <a id="descargar" download="qr.png" style="display: none">
+        Descargar QR como imagen
+      </a>
+    </div>
+
+    <script>
+      const input = document.getElementById('texto')
+      const boton = document.getElementById('generar')
+      const lienzo = document.getElementById('lienzo')
+      const enlaceDescarga = document.getElementById('descargar')
+
+      boton.addEventListener('click', () => {
+        const texto = input.value.trim()
+
+        if (!texto) {
+          alert('Escribe algo primero')
+          return
+        }
+
+        QRCode.toCanvas(lienzo, texto, { width: 300 }, (error) => {
+          if (error) {
+            console.error(error)
+            return
+          }
+          enlaceDescarga.href = lienzo.toDataURL('image/png')
+          enlaceDescarga.style.display = 'inline-block'
+        })
+      })
+    </script>
+  </body>
+</html>
+```
+
+Y el servidor que lo manda es una maravilla de lo corto que es:
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+
+servidorHTTP.get('/', (peticion, respuesta) => {
+  respuesta.send(`...aquí pegas el HTML de arriba...`)
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('Generador de QR en http://localhost:8000')
+})
+```
+
+Te explico las cosas nuevas del HTML:
+
+- **`<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>`**: esto carga la librería `qrcode` desde el CDN de jsDelivr. La URL sigue el patrón `cdn.jsdelivr.net/npm/NOMBRE_PAQUETE/RUTA_AL_ARCHIVO`. Cuando el navegador ve esta etiqueta, descarga el archivo de javascript y lo ejecuta. A partir de ese momento, en tu javascript tienes disponible un objeto llamado `QRCode` con las funciones de la librería.
+- **`<input ... maxlength="500">`**: el atributo `maxlength` limita el número de caracteres que el usuario puede escribir en el campo. En este caso, 500. Esto es una primera defensa para que no te metan un texto de 1 millón de caracteres. Es importante que sepas que `maxlength` se puede saltar (por ejemplo, abriendo las herramientas de desarrollo del navegador), así que en el servidor también validaríamos. Pero como aquí todo se hace en el navegador, con `maxlength` y la comprobación en javascript vas mas que sobrado.
+- **`document.getElementById('texto')`**: esta función de javascript busca en el HTML un elemento cuyo atributo `id` sea `'texto'`, y lo devuelve. En nuestro HTML tenemos `<input id="texto">`, así que esta línea nos da ese input. Lo mismo con `'generar'`, `'lienzo'` y `'descargar'`. Es la forma de "conectar" el javascript con los elementos del HTML.
+- **`boton.addEventListener('click', () => { ... })`**: `addEventListener` significa "añadir un escuchador de eventos". Un **evento** es algo que pasa en la página: un clic, una tecla pulsada, el ratón moviéndose, etc. Lo que hacemos aquí es decirle al navegador: "cuando el usuario haga clic (`'click'`) en este botón, ejecuta el código que hay dentro de las llaves". Ese código es una **función flecha**, que ya vimos en el pastebin con el rate limiting: una forma corta de escribir una función.
+- **`const texto = input.value.trim()`**: `input.value` es el texto que el usuario ha escrito en el campo. `.trim()` es una función de las strings que quita los espacios en blanco del principio y del final. Así, si el usuario escribe "   hola   " (con espacios), se queda con "hola". Es útil para que no se generen QRs con espacios tontos.
+- **`QRCode.toCanvas(lienzo, texto, { width: 300 }, (error) => { ... })`**: esta es la función principal de la librería. Recibe cuatro argumentos:
+  1. El elemento `<canvas>` donde queremos dibujar el QR. Un `<canvas>` es una etiqueta HTML que sirve como "lienzo" para dibujar cosas (gráficos, imágenes, lo que sea) con javascript. Aquí lo usamos para dibujar el QR.
+  2. El texto que queremos codificar en el QR.
+  3. Un objeto de opciones. En este caso, `{ width: 300 }` significa que el QR tendrá 300 píxeles de ancho.
+  4. Una función que se ejecuta cuando termine de generar el QR. El primer argumento de esa función es `error`, que será `null` si todo fue bien, o un objeto con el error si falló. Esto es el mismo patrón que `try/catch` del pastebin, pero con un callback (una función que se ejecuta cuando la operación termine).
+- **`enlaceDescarga.href = lienzo.toDataURL('image/png')`**: `toDataURL` es una función del canvas que convierte el dibujo en una imagen en formato de texto (una **URL de datos**). Esa URL se puede poner en el `href` de un enlace, y así el enlace "apunta" a la imagen. Cuando el usuario pinche, se descargará la imagen.
+- **`enlaceDescarga.style.display = 'inline-block'`**: antes, el enlace estaba oculto (`style="display: none"`). Ahora, cuando el QR está generado, lo mostramos. `inline-block` es una forma de mostrar el elemento como si fuera texto en línea, pero permitiendo ponerle ancho y alto.
+- **`download="qr.png"`**: el atributo `download` del enlace le dice al navegador que, en lugar de abrir la imagen, la descargue con el nombre indicado. En este caso, `qr.png`.
+
+**Seguridad**: como es una aplicación web (todo ocurre en el navegador), no hay mucho que proteger. Aun así:
+
+- **Límite de longitud**: lo pusimos con `maxlength="500"` y con `trim()`. Si no lo pusiéramos, un atacante podría meter un texto de 1 millón de caracteres, y el navegador se quedaría pensando un buen rato generando un QR gigante. Como no afecta al servidor, solo a su propio navegador, es menos grave, pero es de buena educación ponerlo.
+- **No confíes en el `maxlength` en el servidor**: si algún día haces un servicio (no aplicación) que reciba el texto, no te fíes de que el navegador haya respetado el `maxlength`. En el servidor tendrías que volver a comprobarlo, porque el `maxlength` es una defensa del **navegador**, no del **servidor**.
+- **No metas el texto del usuario en el HTML sin escapar**: en esta app no se muestra el texto en el HTML (solo se usa para generar el QR), así que no hay riesgo. Pero si en algún momento lo muestras, acuérdate de escaparlo con la función `escaparHTML` del pastebin.
+
+> Puedes probar que el QR funciona escaneándolo con otro SmartPhone o subiéndolo a alguna web como por ejemplo [geoqr.io/tools/qr-code-checker](https://geoqr.io/tools/qr-code-checker). Te dejo uno apuntando a mi web.  
+![QR a https://stringmanolo.qzz.io](./images/qr.png)
+
+##### 2. Mini servidor de archivos
+
+**Motivo**: subir archivos (imágenes, PDFs, música...) a tu servidor y poder compartirlos con quien quieras mediante un enlace.
+
+**Qué**: una web con un formulario para subir archivos, una lista de los archivos subidos, y una ruta para descargar cada archivo.
+
+**Características**:
+- Debe aceptar archivos de varios tipos (imágenes, PDFs, texto, audio, vídeo).
+- Debe limitar el tamaño del archivo, para que no te llenen el disco.
+- Debe validar la extensión del archivo, para que no te suban cosas peligrosas (como un `.exe` o un `.php`).
+- Debe listar los archivos disponibles, con un enlace para descargar cada uno.
+- Debe generar nombres de archivo únicos, para que dos personas no se sobrescriban el archivo.
+
+**Explicación**: para recibir archivos, necesitamos una librería nueva llamada **multer**. Express, por sí solo, solo entiende formularios de texto (`urlencoded`) y JSON. Para archivos binarios hace falta otro formato, que se llama `multipart/form-data`, y multer es la librería que lo procesa.
+
+Instálala:
+
+```bash
+npm i multer
+```
+
+El código del servidor es:
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const multer = require('multer')
+const path = require('path')
+const fs = require('fs')
+
+// Carpeta donde se guardan los archivos subidos
+const carpetaSubidos = path.join(__dirname, 'archivos_subidos')
+fs.mkdirSync(carpetaSubidos, { recursive: true })
+
+// Configuración de multer
+const almacenamiento = multer.diskStorage({
+  destination: (peticion, archivo, callback) => {
+    callback(null, carpetaSubidos)
+  },
+  filename: (peticion, archivo, callback) => {
+    const nombreOriginal = path.basename(archivo.originalname)
+    const nombreSeguro = nombreOriginal.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const nombreUnico = Date.now() + '-' + nombreSeguro
+    callback(null, nombreUnico)
+  }
+})
+
+const subida = multer({
+  storage: almacenamiento,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+  fileFilter: (peticion, archivo, callback) => {
+    const permitidas = ['.png', '.jpg', '.jpeg', '.gif', '.pdf', '.txt', '.mp3', '.mp4']
+    const extension = path.extname(archivo.originalname).toLowerCase()
+    if (!permitidas.includes(extension)) {
+      return callback(new Error('Tipo de archivo no permitido'))
+    }
+    callback(null, true)
+  }
+})
+
+const estilos = `
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 15px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+  .contenedor { max-width: 700px; margin: 40px auto; padding: 30px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+  h1 { margin-top: 0; color: #38bdf8; }
+  p { color: #94a3b8; line-height: 1.6; }
+  input[type="file"] { width: 100%; margin: 10px 0 18px; padding: 13px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; }
+  button { padding: 12px 22px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+  button:hover { background: #0369a1; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 12px; margin: 6px 0; background: #0f172a; border: 1px solid #334155; border-radius: 7px; }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+`
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }))
+
+servidorHTTP.get('/', (peticion, respuesta) => {
+  const archivos = fs.readdirSync(carpetaSubidos)
+
+  const lista = archivos.length > 0
+    ? '<ul>' + archivos.map(nombre =>
+        `<li><a href="/archivo/${encodeURIComponent(nombre)}">${nombre}</a></li>`
+      ).join('') + '</ul>'
+    : '<p>No hay archivos todavía.</p>'
+
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Mini servidor de archivos</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>Mini servidor de archivos</h1>
+          <p>Sube un archivo (máximo 10 MB) y compártelo.</p>
+
+          <form action="/subir" method="POST" enctype="multipart/form-data">
+            <input type="file" name="archivo" required>
+            <button type="submit">Subir archivo</button>
+          </form>
+
+          <h2>Archivos disponibles</h2>
+          ${lista}
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.post('/subir', (peticion, respuesta) => {
+  subida.single('archivo')(peticion, respuesta, (error) => {
+    if (error) {
+      return respuesta.status(400).send('Error al subir el archivo: ' + error.message)
+    }
+    if (!peticion.file) {
+      return respuesta.status(400).send('No se ha enviado ningún archivo')
+    }
+    respuesta.redirect('/')
+  })
+})
+
+servidorHTTP.get('/archivo/:nombre', (peticion, respuesta) => {
+  const nombre = path.basename(peticion.params.nombre)
+  const ruta = path.join(carpetaSubidos, nombre)
+
+  if (!fs.existsSync(ruta)) {
+    return respuesta.status(404).send('Archivo no encontrado')
+  }
+
+  respuesta.download(ruta, nombre)
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('Mini servidor de archivos en http://localhost:8000')
+})
+```
+
+Vamos a explicar lo nuevo:
+
+- **`enctype="multipart/form-data"`**: este atributo del `<form>` es **obligatorio** cuando vas a subir archivos. Sin él, el navegador manda el formulario en formato `urlencoded`, que no soporta archivos binarios, y multer no lo entenderá. Es el error mas común cuando se suben archivos, así que apúntalo.
+- **`multer.diskStorage({ destination, filename })`**: crea una configuración de almacenamiento que guarda los archivos en el disco. Recibe dos funciones:
+  - **`destination`**: una función que recibe la petición, el archivo, y un callback. Tienes que llamar al callback con dos argumentos: el primero es un error (o `null` si no hay error), y el segundo es la carpeta donde guardar el archivo. En nuestro caso, `callback(null, carpetaSubidos)`.
+  - **`filename`**: una función que recibe lo mismo y decide el nombre con el que se guarda el archivo. Aquí es donde hacemos el nombre único. Primero limpiamos el nombre original (`path.basename` para quitar rutas, y `.replace` para substituir caracteres raros por `_`). Luego le ponemos delante `Date.now()` (los milisegundos desde 1970, que vimos en el rate limiting), que nos garantiza que el nombre será distinto cada vez. El resultado es algo como `1735678901234-foto.png`.
+- **`callback`**: es una **función de callback**, es decir, una función que se pasa como argumento a otra función para que la llame cuando termine. Ya la has usado sin darte cuenta. Por ejemplo, en `QRCode.toCanvas(...)` el cuarto argumento era una función que se llamaba cuando terminaba de generar el QR. Pues aquí es igual: multer te llama cuando ha procesado el archivo, y tú le dices qué hacer. El primer argumento de un callback en node siempre es el error (o `null` si no hubo). Es una convención que se llama **error-first callback**.
+- **`limits: { fileSize: 10 * 1024 * 1024 }`**: el límite de tamaño del archivo, en bytes. `10 * 1024 * 1024` es 10 megabytes (10 por 1024 kilobytes por 1024 bytes). Si el archivo es mas grande, multer devuelve un error automáticamente.
+- **`fileFilter`**: una función que se ejecuta para cada archivo que llega, y decide si se acepta o no. En este caso, miramos la extensión (`path.extname`), la pasamos a minúsculas (`.toLowerCase()`), y comprobamos si está en la lista de permitidas. Si no está, llamamos a `callback(new Error(...))`, que hace que multer rechace el archivo. Si está, `callback(null, true)` lo acepta.
+- **`subida.single('archivo')`**: le dice a multer que espere **un solo archivo** en el campo `name="archivo"` del formulario. Ese `'archivo'` tiene que coincidir con el `name` del `<input type="file">`. Si quisieras aceptar varios archivos, usarías `.array('archivo', 5)` (máximo 5) o `.any()`. Pero para empezar, con uno es suficiente.
+- **`respuesta.redirect('/')`**: redirige al usuario a la página principal después de subir el archivo. Es una forma muy cómoda de que, tras una acción, vuelva a la página principal para ver el resultado. El navegador, cuando recibe una redirección, hace otra petición automáticamente a la URL indicada.
+- **`respuesta.download(ruta, nombre)`**: una función de express que manda el archivo al navegador como descarga, con el nombre indicado. Es lo que hace que el navegador muestre el diálogo de "guardar como" en lugar de abrir el archivo en la pestaña.
+
+**Seguridad**: este servicio tiene varios puntos delicados:
+
+- **Límite de tamaño**: sin `limits`, un atacante puede mandarte un archivo de 1 TB. Con el límite de 10 MB, como mucho te puede mandar archivos de 10 MB. Aun así, un atacante podría mandar muchos archivos de 10 MB seguidos. Eso lo solucionarías con rate limiting, como en el pastebin. Aquí no lo hemos puesto para no repetirnos, pero deberías.
+- **Validación de extensión**: el `fileFilter` comprueba la extensión, pero **no el contenido**. Un atacante podría renombrar un `.exe` a `.jpg` y colarlo. La validación completa del contenido se hace con la librería `file-type`, que lee los "magic bytes" (los primeros bytes del archivo, que identifican su tipo real). Para un uso personal, con la extensión es suficiente. Para producción, mejor usar `file-type`.
+- **Path traversal**: `path.basename(peticion.params.nombre)` en la ruta de descarga quita cualquier `../` o `/` que el usuario meta en la URL. Sin esto, un atacante podría hacer `GET /archivo/../../etc/passwd` y descargarse archivos del sistema. Con `basename`, es imposible.
+- **No ejecutar los archivos**: los archivos subidos se guardan en una carpeta, pero **no se sirven con `express.static`**. Es importante. Si los sirvieras con `express.static`, el navegador podría ejecutar un `.html` o un `.svg` malicioso. Al servirlos con `respuesta.download()`, siempre se descargan, nunca se ejecutan. Es una diferencia sutil pero importante.
+- **Nombres únicos**: el `Date.now()` garantiza que dos personas no se sobrescriban el archivo. Pero, ¿y si dos personas suben el mismo archivo? Pues tendrás dos copias con nombres distintos. Es lo normal en este tipo de servicios. Si quisieras deduplicar, tendrías que calcular un hash del archivo y comprobar si ya existe. Pero eso ya es otro nivel.
+
+##### 3. Chat simple tipo WhatsApp
+
+**Motivo**: tener un chat en tiempo real con tus amigos, sin depender de WhatsApp ni de Telegram.
+
+**Qué**: una web con un campo para escribir mensajes. Los mensajes se envían a todos los que estén conectados en ese momento, como en un chat grupal.
+
+**Características**:
+- Debe ser en tiempo real: cuando alguien escribe, los demás lo ven al instante, sin recargar.
+- Debe mostrar el nombre de quien escribe.
+- Debe tener un límite de longitud por mensaje.
+- Debe tener un rate limiting básico para que nadie te llene el chat de spam.
+
+**Explicación**: para hacer un chat en tiempo real no vale con el HTTP normal, que es un protocolo en el que el cliente pregunta y el servidor responde. Nos hace falta un protocolo en el que el servidor pueda **mandar mensajes al cliente sin que el cliente pregunte**. Ese protocolo se llama **WebSocket**. WebSocket mantiene una conexión abierta entre el cliente y el servidor, y ambos pueden mandarse mensajes en cualquier momento. Es como una "llamada telefónica" en lugar de "cartas". La librería mas usada en node es `ws`.
+
+Instálala:
+
+```bash
+npm i ws
+```
+
+El servidor completo:
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+const WebSocket = require('ws')
+
+// Configuración de seguridad básica
+const maxLongitudMensaje = 500
+const peticionesPorIP = {}
+
+function limitarMensajes(ip) {
+  const ahora = Date.now()
+  const ventana = 10 * 1000 // 10 segundos
+  const maximo = 5
+
+  if (!peticionesPorIP[ip]) peticionesPorIP[ip] = []
+  peticionesPorIP[ip] = peticionesPorIP[ip].filter(t => ahora - t < ventana)
+
+  if (peticionesPorIP[ip].length >= maximo) return false
+
+  peticionesPorIP[ip].push(ahora)
+  return true
+}
+
+function escaparHTML(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+// Servir el HTML del chat
+servidorHTTP.get('/', (peticion, respuesta) => {
+  respuesta.sendFile(path.join(__dirname, 'chat.html'))
+})
+
+// Arrancar el servidor HTTP y engancharle el WebSocket
+const servidor = servidorHTTP.listen(8000, () => {
+  console.log('Chat en http://localhost:8000')
+})
+
+const servidorWS = new WebSocket.Server({ server: servidor })
+
+servidorWS.on('connection', (socket, peticion) => {
+  const ip = peticion.socket.remoteAddress
+
+  socket.on('message', (datos) => {
+    const mensaje = datos.toString()
+
+    // Validaciones de seguridad
+    if (mensaje.length > maxLongitudMensaje) {
+      socket.send('Mensaje demasiado largo (máximo ' + maxLongitudMensaje + ' caracteres)')
+      return
+    }
+
+    if (!limitarMensajes(ip)) {
+      socket.send('Vas demasiado rápido, espera unos segundos')
+      return
+    }
+
+    // Reenviar a todos los clientes conectados
+    const mensajeEscapado = escaparHTML(mensaje)
+    servidorWS.clients.forEach((cliente) => {
+      if (cliente.readyState === WebSocket.OPEN) {
+        cliente.send(mensajeEscapado)
+      }
+    })
+  })
+})
+```
+
+Y el archivo `chat.html` que tiene que estar en la misma carpeta:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 15px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+      h1 { margin: 0 0 10px; color: #38bdf8; font-size: 20px; }
+      #mensajes { flex: 1; overflow-y: auto; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 15px; margin-bottom: 10px; }
+      .mensaje { margin: 6px 0; padding: 8px 12px; background: #0f172a; border-radius: 8px; word-wrap: break-word; }
+      .mio { background: #0284c7; }
+      #formulario { display: flex; gap: 8px; }
+      #texto { flex: 1; padding: 12px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; }
+      #texto:focus { outline: none; border-color: #38bdf8; }
+      button { padding: 12px 20px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+      button:hover { background: #0369a1; }
+    </style>
+  </head>
+  <body>
+    <h1>Chat</h1>
+    <div id="mensajes"></div>
+    <form id="formulario">
+      <input id="nombre" type="text" placeholder="Tu nombre" maxlength="30" style="width: 120px; padding: 12px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px;">
+      <input id="texto" type="text" placeholder="Escribe un mensaje..." maxlength="500" autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+
+    <script>
+      const formulario = document.getElementById('formulario')
+      const inputTexto = document.getElementById('texto')
+      const inputNombre = document.getElementById('nombre')
+      const cajaMensajes = document.getElementById('mensajes')
+
+      // Conexión al WebSocket del mismo servidor
+      const protocolo = location.protocol === 'https:' ? 'wss://' : 'ws://'
+      const socket = new WebSocket(protocolo + location.host)
+
+      socket.addEventListener('open', () => {
+        console.log('Conectado al chat')
+      })
+
+      socket.addEventListener('message', (evento) => {
+        const div = document.createElement('div')
+        div.className = 'mensaje'
+        div.textContent = evento.data  // textContent, NO innerHTML
+        cajaMensajes.appendChild(div)
+        cajaMensajes.scrollTop = cajaMensajes.scrollHeight
+      })
+
+      socket.addEventListener('close', () => {
+        console.log('Desconectado del chat')
+      })
+
+      formulario.addEventListener('submit', (evento) => {
+        evento.preventDefault()  // evita que el formulario recargue la página
+
+        const nombre = inputNombre.value.trim() || 'Anónimo'
+        const texto = inputTexto.value.trim()
+
+        if (!texto) return
+
+        socket.send(nombre + ': ' + texto)
+        inputTexto.value = ''
+        inputTexto.focus()
+      })
+    </script>
+  </body>
+</html>
+```
+
+Vamos a explicar lo nuevo:
+
+- **`new WebSocket.Server({ server: servidor })`**: crea un servidor WebSocket **enganchado** al servidor HTTP que ya tienes. Es decir, comparten el mismo puerto (el 8000). Cuando el navegador pide una conexión WebSocket, la petición llega al servidor HTTP, que la pasa al servidor WebSocket. Por eso `servidorHTTP.listen(8000)` tiene que estar antes, y guardamos el resultado en `servidor` para pasárselo a WebSocket. Si no guardas el resultado, no tienes forma de engancharlo.
+- **`servidorWS.on('connection', (socket, peticion) => { ... })`**: esta función se ejecuta cada vez que un nuevo cliente se conecta al chat. Recibe dos argumentos: el `socket` (la conexión con ese cliente) y la `peticion` (la petición HTTP original, que tiene la IP, las cabeceras, etc.). Cada cliente tiene su propio socket.
+- **`socket.on('message', (datos) => { ... })`**: se ejecuta cada vez que **ese cliente** manda un mensaje. `datos` es el mensaje, en formato binario (un Buffer), así que hay que convertirlo a texto con `.toString()`.
+- **`servidorWS.clients`**: es un conjunto (una lista) de todos los clientes conectados en ese momento. Con `.forEach` recorremos todos.
+- **`cliente.readyState === WebSocket.OPEN`**: `readyState` es el estado de la conexión. `WebSocket.OPEN` es una constante que significa "abierta". Si el estado no es OPEN (por ejemplo, porque el cliente se está desconectando), no le mandamos el mensaje, porque daría error.
+- **`cliente.send(mensajeEscapado)`**: manda el mensaje a ese cliente.
+- **`respuesta.sendFile(path.join(__dirname, 'chat.html'))`**: en lugar de meter el HTML dentro de una string en el servidor, lo guardamos en un archivo aparte y lo mandamos con `sendFile`. Es mas cómodo para HTMLs largos, y ademas los editores de texto te lo colorean mejor.
+- **`const protocolo = location.protocol === 'https:' ? 'wss://' : 'ws://'`**: en el cliente, `location` es un objeto que tiene información de la URL actual. `location.protocol` es `'https:'` si estás en HTTPS, o `'http:'` si estás en HTTP. WebSocket tiene dos protocolos: `ws://` (sin cifrar) y `wss://` (cifrado, como HTTPS). Si la página está en HTTPS, el WebSocket **tiene** que ser `wss://`, si no, el navegador lo bloquea por seguridad. Esta línea elige el correcto automáticamente.
+- **`location.host`**: es el dominio (o `localhost:8000` en local). Así, el cliente se conecta al mismo servidor desde el que se cargó la página, sin tener que poner la URL a mano.
+- **`evento.data`**: en el evento `message`, `data` es el mensaje que llegó. En este caso, es un texto (porque el servidor manda texto).
+- **`div.textContent = evento.data`**: fíjate que usamos `textContent` y **no** `innerHTML`. `textContent` pone el texto **como texto**, sin interpretarlo como HTML. `innerHTML` lo interpretaría como HTML, y eso sería un XSS (¡recuerda el punto 5 del pastebin!). Como el mensaje ya viene escapado del servidor, en teoría no habría problema, pero usar `textContent` es una segunda capa de defensa. Siempre que puedas, usa `textContent` en lugar de `innerHTML`. Es una regla de oro.
+- **`evento.preventDefault()`**: cuando un formulario se envía, por defecto el navegador recarga la página. Eso es un problema para un chat, porque perderías el historial. `preventDefault()` le dice al navegador: "no hagas lo que harías por defecto, que ya me encargo yo". Así, el envío lo gestionamos con javascript, sin recargar.
+- **`cajaMensajes.scrollTop = cajaMensajes.scrollHeight`**: hace scroll automático al final del contenedor de mensajes, para que el último mensaje siempre esté visible. `scrollHeight` es la altura total del contenido, y `scrollTop` es la posición del scroll. Igualarlos hace que el scroll vaya al final.
+
+**Seguridad**:
+
+- **Escapado de HTML en el servidor**: el servidor escapa el mensaje **antes** de reenviarlo. Así, aunque un cliente mande `<script>alert('hola')</script>`, los demás lo ven como texto, no se ejecuta. Esto es imprescindible, porque en un chat todos los mensajes se reenvían a todos.
+- **`textContent` en el cliente**: segunda capa de defensa. Aunque el servidor ya escape, si algún día se te olvida, `textContent` te salva.
+- **Límite de longitud**: `maxLongitudMensaje = 500`. Sin esto, alguien podría mandar un mensaje de 10 MB y bloquear el chat de todos.
+- **Rate limiting**: `limitarMensajes` limita a 5 mensajes cada 10 segundos por IP. Sin esto, alguien podría hacer un ataque de spam y llenar el chat de basura.
+- **Sin autenticación**: cualquiera puede entrar y escribir. Para un chat entre amigos está bien, pero si lo abres al mundo, tendrías que añadir registro, login, y moderación. Eso ya es otro nivel.
+- **Historial no persistente**: los mensajes se pierden cuando cierras el servidor. Si quieres que se guarden, tendrías que escribirlos en un archivo o en una base de datos. Para empezar, no hace falta.
+- **Sin cifrado**: si lo expones a internet sin HTTPS, cualquiera en la misma red puede leer los mensajes. Usa Cloudflared (capítulo 19) o un proxy con HTTPS para producción.
+
+##### 4. Acortador de URLs
+
+**Motivo**: tener un servicio que convierta URLs largas (tipo `https://ejemplo.com/una/ruta/muy/larga?con=parametros&y=mas`) en URLs cortas (tipo `http://tudominio.org/abc123`), para compartirlas mas fácilmente.
+
+**Qué**: una web con un formulario donde pegas la URL larga, y te devuelve la URL corta. Cuando alguien visita la URL corta, se le redirige a la larga.
+
+**Características**:
+- Debe validar que la URL sea válida (que empiece por `http://` o `https://`).
+- Debe generar un código corto único para cada URL.
+- Debe guardar la relación código → URL en un archivo, para que no se pierda al reiniciar.
+- Debe redirigir al usuario a la URL original cuando visite la corta.
+
+**Explicación**: no hace falta ninguna librería nueva. Solo usamos `express`, `fs` y `path`, que ya conocemos. Para generar el código corto, usamos `Math.random().toString(36).substring(2, 8)`, que genera una cadena aleatoria de 6 caracteres alfanuméricos.
+
+El código del servidor:
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const fs = require('fs')
+const path = require('path')
+
+const archivoEnlaces = path.join(__dirname, 'enlaces.json')
+
+// Cargar y guardar enlaces
+function cargarEnlaces() {
+  if (!fs.existsSync(archivoEnlaces)) return {}
+  const contenido = fs.readFileSync(archivoEnlaces, 'utf8')
+  return JSON.parse(contenido)
+}
+
+function guardarEnlaces(enlaces) {
+  fs.writeFileSync(archivoEnlaces, JSON.stringify(enlaces, null, 2))
+}
+
+// Generar código aleatorio de 6 caracteres
+function generarCodigo() {
+  return Math.random().toString(36).substring(2, 8)
+}
+
+// Validar URL
+function urlValida(url) {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'http:' || u.protocol === 'https:'
+  } catch (error) {
+    return false
+  }
+}
+
+const estilos = `
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 15px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+  .contenedor { max-width: 600px; margin: 40px auto; padding: 30px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+  h1 { margin-top: 0; color: #38bdf8; }
+  p { color: #94a3b8; line-height: 1.6; }
+  input { width: 100%; margin: 10px 0 18px; padding: 13px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; }
+  input:focus { outline: none; border-color: #38bdf8; }
+  button { padding: 12px 22px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+  button:hover { background: #0369a1; }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #a5f3fc; }
+</style>
+`
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }))
+
+servidorHTTP.get('/', (peticion, respuesta) => {
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Acortador de URLs</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>Acortador de URLs</h1>
+          <p>Pega una URL larga y te la convierto en una corta.</p>
+
+          <form action="/acortar" method="POST">
+            <input type="url" name="url" placeholder="https://ejemplo.com/ruta/muy/larga" required>
+            <button type="submit">Acortar</button>
+          </form>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.post('/acortar', (peticion, respuesta) => {
+  const url = peticion.body.url.trim()
+
+  if (!urlValida(url)) {
+    return respuesta.status(400).send('URL no válida. Debe empezar por http:// o https://')
+  }
+
+  const enlaces = cargarEnlaces()
+
+  let codigo
+  do {
+    codigo = generarCodigo()
+  } while (enlaces[codigo])
+
+  enlaces[codigo] = url
+  guardarEnlaces(enlaces)
+
+  const urlCorta = peticion.protocol + '://' + peticion.get('host') + '/' + codigo
+
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>URL acortada</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>¡URL acortada!</h1>
+          <p>Tu URL corta es:</p>
+          <p><a href="/${codigo}">${urlCorta}</a></p>
+          <p>URL original: <code>${url}</code></p>
+          <a href="/">Acortar otra</a>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.get('/:codigo', (peticion, respuesta) => {
+  const codigo = peticion.params.codigo
+  const enlaces = cargarEnlaces()
+  const url = enlaces[codigo]
+
+  if (!url) {
+    return respuesta.status(404).send('Código no encontrado')
+  }
+
+  respuesta.redirect(301, url)
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('Acortador de URLs en http://localhost:8000')
+})
+```
+
+Vamos a explicar lo nuevo:
+
+- **`fs.existsSync(archivoEnlaces)`**: comprueba si el archivo existe. Si no existe, devolvemos un objeto vacío `{}` (no hay enlaces todavía).
+- **`JSON.parse(contenido)`**: convierte el texto del archivo en un objeto de javascript. El archivo `enlaces.json` tiene un formato como `{"abc123": "https://ejemplo.com", "def456": "https://otro.com"}`. `JSON.parse` lo convierte en un objeto que podemos manipular.
+- **`JSON.stringify(enlaces, null, 2)`**: hace lo contrario, convierte el objeto en texto. El `null` es un parámetro que se usa para "reemplazar" valores, y no lo necesitamos (se pone `null`). El `2` es la indentación: que cada nivel del JSON se indente con 2 espacios, para que sea legible por humanos. Si no pones el `2`, el JSON sale todo en una línea, que es mas eficiente pero ilegible.
+- **`Math.random()`**: genera un número decimal aleatorio entre 0 y 1 (por ejemplo, `0.482394...`). Es la función de javascript para generar números aleatorios.
+- **`.toString(36)`**: convierte el número a una cadena en **base 36**. La base 36 usa los dígitos del 0 al 9 y las letras de la a a la z. Es decir, los "dígitos" son `0123456789abcdefghijklmnopqrstuvwxyz`. Es una forma muy compacta de representar números: un número grande se convierte en una cadena corta de letras y números. Por ejemplo, `Math.random()` da algo como `0.482394...`, y `.toString(36)` da algo como `"0.fk3h2g1..."`.
+- **`.substring(2, 8)`**: coge los caracteres desde la posición 2 hasta la 8 (sin incluir la 8). Los primeros dos caracteres son `"0."`, así que los saltamos. Cogemos 6 caracteres, que son los que forman el código. Por ejemplo, `"fk3h2g"`. Es una forma sencilla de generar un código corto.
+- **`new URL(url)`**: el objeto `URL` es una clase nativa de javascript (y de node) que parsea una URL. Si la URL no es válida, lanza una excepción (un error). Por eso lo metemos en un `try/catch`: si el `try` falla, el `catch` devuelve `false`. Si no falla, comprobamos `u.protocol` (el protocolo) y nos aseguramos de que sea `http:` o `https:`.
+- **`do { ... } while (enlaces[codigo])`**: un bucle `do-while` que se ejecuta **al menos una vez**, y luego comprueba la condición. La idea es: generamos un código, y si ya existe en el objeto `enlaces`, volvemos a generar otro. Repetimos hasta que el código no exista. Es una forma elegante de evitar colisiones (dos URLs con el mismo código).
+- **`peticion.protocol`**: el protocolo de la petición (`http` o `https`). Lo usamos para construir la URL corta completa.
+- **`peticion.get('host')`**: la cabecera `Host` de la petición, que contiene el dominio (o `localhost:8000`). Así, la URL corta que mostramos es válida y pincha bien.
+- **`respuesta.redirect(301, url)`**: redirige al usuario a la URL original. El `301` es un código HTTP que significa "Movido Permanentemente". Es el código estándar para los acortadores. Le dice al navegador: "esta URL ha cambiado de sitio para siempre, ve a la nueva".
+
+**Seguridad**:
+
+- **Validación de URL**: `urlValida` comprueba que la URL sea `http:` o `https:`. Esto es **crítico**. Sin esta comprobación, un atacante podría meter una URL como `javascript:alert('XSS')` o `data:text/html,<script>...</script>`, y al redirigir, el navegador ejecutaría el código. Esto se llama **open redirect** (redirección abierta) y es un ataque muy común en acortadores mal hechos. También podría meter `file:///etc/passwd` para intentar leer archivos locales.
+- **Rate limiting**: no lo hemos puesto, pero deberías. Sin él, un atacante puede crear millones de URLs cortas y llenarte el disco (el archivo `enlaces.json` crecería sin parar). Puedes usar el mismo `limitarPeticiones` del pastebin.
+- **Escapado de la URL original**: en el HTML de respuesta, metemos `${url}` sin escapar. Como la URL ya está validada (solo `http:` o `https:`), no puede contener `<` ni `>`, así que en la práctica es seguro. Pero por defensa en profundidad, mejor escaparla. Y fíjate que en el `<code>` de la URL original podrías meter un `&` (por ejemplo en `https://ejemplo.com/?a=1&b=2`), que en HTML se interpretaría como entidad. Para que se muestre bien, tendrías que escaparlo.
+- **Sin HTTPS**: si lo expones a internet sin HTTPS, cualquiera puede interceptar las URLs cortas y ver a dónde llevan. Para producción, HTTPS obligatorio.
+- **Sin autenticación**: cualquiera puede acortar URLs. Para un uso personal está bien. Si quieres limitarlo, tendrías que añadir una API key o algo similar.
+
+##### 5. Mini terminal web
+
+**Motivo**: poder ejecutar comandos de Termux desde el navegador, por ejemplo para comprobar el estado del servidor, ver archivos, etc.
+
+**Qué**: una web con un campo de texto donde escribes un comando, y el servidor lo ejecuta y te devuelve la salida.
+
+**Características**:
+- Debe permitir ejecutar comandos.
+- Debe tener una **lista blanca** de comandos permitidos, para que no te destruyan el sistema.
+- Debe tener límite de longitud y rate limiting.
+- Debe mostrar la salida del comando de forma segura.
+
+**Explicación**: este es el servicio **mas peligroso de todos**, con diferencia. Si no lo haces bien, cualquiera puede borrarte el móvil, robarte los archivos, instalar malware, etc. De hecho, en el pastebin vimos un ejemplo de **RCE** (Remote Code Execution) que era precisamente esto: ejecutar comandos en el servidor. Así que aquí vamos a hacerlo **bien**, con una lista blanca.
+
+> La lista blanca (en inglés **whitelist**) es una lista de cosas **permitidas**. Todo lo que no esté en la lista, se rechaza. Es lo contrario de la lista negra (blacklist), que es una lista de cosas prohibidas: todo lo que no esté en la lista, se permite. La lista blanca es **mucho mas segura**, porque si te olvidas de prohibir algo peligroso, no pasa nada (no está permitido). Con la lista negra, si te olvidas de prohibir algo, es un agujero de seguridad.
+
+El código del servidor:
+
+```js
+const libreriaDeExpress = require('express')
+const servidorHTTP = libreriaDeExpress()
+const { exec } = require('child_process')
+
+// Lista blanca de comandos permitidos
+const comandosPermitidos = [
+  'ls',
+  'ls -la',
+  'pwd',
+  'date',
+  'whoami',
+  'uname -a',
+  'df -h',
+  'free -h',
+  'uptime',
+  'ps aux'
+]
+
+// Rate limiting simple
+const peticionesPorIP = {}
+function limitarPeticiones(ip) {
+  const ahora = Date.now()
+  const ventana = 10 * 1000
+  const maximo = 5
+  if (!peticionesPorIP[ip]) peticionesPorIP[ip] = []
+  peticionesPorIP[ip] = peticionesPorIP[ip].filter(t => ahora - t < ventana)
+  if (peticionesPorIP[ip].length >= maximo) return false
+  peticionesPorIP[ip].push(ahora)
+  return true
+}
+
+function escaparHTML(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+const estilos = `
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 15px; background: #101827; color: #e5e7eb; font-family: monospace; }
+  .contenedor { max-width: 800px; margin: 40px auto; padding: 30px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+  h1 { margin-top: 0; color: #38bdf8; font-family: Arial, sans-serif; }
+  p { color: #94a3b8; line-height: 1.6; font-family: Arial, sans-serif; }
+  input { width: 100%; margin: 10px 0 18px; padding: 13px; background: #0f172a; color: #e5e7eb; border: 1px solid #475569; border-radius: 7px; font-size: 15px; font-family: monospace; }
+  input:focus { outline: none; border-color: #38bdf8; }
+  button { padding: 12px 22px; background: #0284c7; color: white; border: none; border-radius: 7px; font-size: 15px; cursor: pointer; font-family: Arial, sans-serif; }
+  button:hover { background: #0369a1; }
+  pre { padding: 20px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #a5f3fc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  ul { color: #94a3b8; font-family: Arial, sans-serif; }
+  code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #a5f3fc; }
+  a { color: #38bdf8; text-decoration: none; font-family: Arial, sans-serif; }
+  a:hover { text-decoration: underline; }
+</style>
+`
+
+servidorHTTP.use(libreriaDeExpress.urlencoded({ extended: true }))
+
+servidorHTTP.get('/', (peticion, respuesta) => {
+  const listaComandos = comandosPermitidos.map(c => `<li><code>${c}</code></li>`).join('')
+
+  respuesta.send(`
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Mini terminal web</title>
+        ${estilos}
+      </head>
+      <body>
+        <div class="contenedor">
+          <h1>Mini terminal web</h1>
+          <p>Por seguridad, solo se pueden ejecutar estos comandos:</p>
+          <ul>${listaComandos}</ul>
+
+          <form action="/ejecutar" method="POST">
+            <input type="text" name="comando" placeholder="Escribe un comando de la lista" required>
+            <button type="submit">Ejecutar</button>
+          </form>
+        </div>
+      </body>
+    </html>
+  `)
+})
+
+servidorHTTP.post('/ejecutar', (peticion, respuesta) => {
+  const comando = peticion.body.comando.trim()
+  const ip = peticion.ip
+
+  // Rate limiting
+  if (!limitarPeticiones(ip)) {
+    return respuesta.status(429).send('Demasiadas peticiones. Espera unos segundos.')
+  }
+
+  // Validación: el comando TIENE que estar en la lista blanca
+  if (!comandosPermitidos.includes(comando)) {
+    return respuesta.status(400).send('Comando no permitido')
+  }
+
+  // Ejecutar el comando con timeout
+  exec(comando, { timeout: 5000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+    const salida = stdout || stderr || (error ? 'Error: ' + error.message : '(sin salida)')
+
+    respuesta.send(`
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Resultado</title>
+          ${estilos}
+        </head>
+        <body>
+          <div class="contenedor">
+            <h1>Resultado</h1>
+            <p>Comando: <code>${escaparHTML(comando)}</code></p>
+            <pre>${escaparHTML(salida)}</pre>
+            <a href="/">Volver</a>
+          </div>
+        </body>
+      </html>
+    `)
+  })
+})
+
+servidorHTTP.listen(8000, () => {
+  console.log('Mini terminal web en http://localhost:8000')
+})
+```
+
+Vamos a explicar lo nuevo:
+
+- **`exec(comando, opciones, callback)`**: es la función de node que ejecuta un comando de terminal. Recibe:
+  1. El comando a ejecutar (texto).
+  2. Un objeto de opciones. `timeout: 5000` significa que si el comando tarda mas de 5 segundos, se mata. `maxBuffer: 1024 * 1024` significa que la salida máxima es 1 MB; si el comando produce mas, se corta. Sin `maxBuffer`, un comando como `yes` (que imprime "y" sin parar) llenaría la memoria del servidor y lo tumbaría.
+  3. Un callback que recibe tres argumentos: `error` (o `null` si todo fue bien), `stdout` (la salida estándar del comando) y `stderr` (la salida de error). En el callback, mostramos la salida que no esté vacía.
+- **`comandosPermitidos.includes(comando)`**: comprueba si el comando que mandó el usuario está **exactamente** en la lista blanca. Es una comparación **exacta**: `ls` está permitido, pero `ls -la` solo si está en la lista. `ls; rm -rf /` no está en la lista, así que se rechaza. Y aquí está la gracia: aunque un atacante intente inyectar comandos con `;`, `&&`, `|`, etc., el comando resultante **no estará en la lista** y se rechazará. Es la defensa mas importante de este servicio.
+- **`escaparHTML(salida)`**: la salida del comando puede contener `<`, `>`, `&`, etc. (por ejemplo, si listas un archivo que se llama `<script>.txt`). Por eso la escapamos antes de meterla en el HTML. Si no lo hiciéramos, sería un XSS.
+- **`escaparHTML(comando)`**: el comando también puede contener caracteres especiales, así que también lo escapamos. Aquí ya está validado por la lista blanca, así que en la práctica no puede tener `<` ni `>`, pero por defensa en profundidad, mejor escaparlo.
+
+**Seguridad**: este servicio es especial, así que vamos a ser explícitos:
+
+- **Lista blanca**: es **la** defensa. Sin lista blanca, este servicio es un RCE en toda regla, como el que vimos en el pastebin. Cualquiera podría ejecutar `rm -rf /` o `cat ~/.ssh/id_rsa` y destrozarte el sistema. La lista blanca es lo que impide esto.
+- **Validación exacta**: la lista blanca se compara con `includes`, que es una comparación **exacta**. Por eso en la lista pusimos `'ls'` y `'ls -la'` como dos comandos separados. Si pusieras solo `'ls'`, no se podría usar `ls -la`. Y si pusieras `'ls*'` (con un asterisco), estarías permitiendo cualquier cosa que empiece por `ls`, incluyendo `ls; rm -rf /`. Por eso la lista es **exacta**, y cada comando es una entrada.
+- **Rate limiting**: aunque la lista blanca limite el daño, un atacante podría intentar ejecutar comandos en bucle para hacer un DoS (por ejemplo, `ls` en un directorio gigante). Con rate limiting, limitas el impacto.
+- **Timeout**: `timeout: 5000` mata el comando si tarda mas de 5 segundos. Esto evita que un comando que se queda colgado (por ejemplo, `cat` sin argumentos, que se queda esperando a que escribas) te bloquee el servidor.
+- **MaxBuffer**: `maxBuffer: 1024 * 1024` corta la salida a 1 MB. Sin esto, un comando que produzca mucha salida te llena la memoria.
+- **Escapado de la salida**: la salida del comando puede contener HTML, así que se escapa antes de mostrarla. Imprescindible.
+- **NUNCA uses `exec` sin lista blanca**: si algún día quieres hacer un servicio mas completo, no uses `exec` con input del usuario. Usa `spawn` con argumentos separados, o mejor aún, una librería específica. Pero para este ejemplo, la lista blanca es mas que suficiente.
+
+> **Un aviso muy serio**: este servicio, aunque tenga lista blanca, **no lo expongas a internet sin HTTPS**. Y aun con HTTPS, piénsalo dos veces. La lista blanca protege contra comandos maliciosos, pero no contra errores de configuración. Por ejemplo, si añades `cat` a la lista blanca, un atacante podría hacer `cat /etc/passwd`... ¡espera, no! Si añades `cat` a la lista blanca, solo se permite el comando **exacto** `cat`, no `cat /etc/passwd`. Como la comparación es exacta, `cat /etc/passwd` no está en la lista, así que se rechaza. Bien. Pero si añades `cat /etc/passwd` (que sería una tontería), sí se permitiría. En general, solo añade comandos que no revelen información sensible y que no modifiquen el sistema. `ls`, `pwd`, `date`, `whoami`, `uname -a`, `df -h`, `free -h`, `uptime`, `ps aux` son seguros (muestran información, no la modifican). Comandos como `rm`, `mv`, `cp`, `chmod`, `chown`, `curl`, `wget`, `ssh` son **peligrosos** y no deberían estar en la lista blanca. Y comandos como `bash`, `sh`, `python`, `node`, `perl` son **tremendamente peligrosos**, porque permiten ejecutar cualquier cosa dentro de ellos. No los pongas **nunca**.
+
+#### Cierre del capítulo
+
+Y con esto terminamos los 5 servicios. Como ves, todos siguen el mismo patrón: un servidor express, una o varias rutas, y una serie de defensas de seguridad. Una vez que entiendes el patrón del pastebin, los demás son variaciones.
+
+> **Resumen de lo que has aprendido en este capítulo**:
+> - Qué es un servicio web y qué es una aplicación web, y cuándo usar cada uno.
+> - Cómo montar un servidor con express en Termux.
+> - Cómo manejar formularios, archivos, WebSockets y redirecciones.
+> - Cómo pensar en la seguridad: límites de tamaño, rate limiting, validación de nombres, timeouts, escapado de HTML, protección CSRF, protección clickjacking.
+> - Que la seguridad no es un producto, es un proceso, y que hay que aplicarla en **todas** las capas.
+>
+> Si has llegado hasta aquí, ya tienes una base sólida para hacer tus propios servicios. En los próximos capítulos profundizaremos en ataques específicos (XSS, HTMLi, CSRF, clickjacking, path traversal, RCE...) y en cómo defenderte de ellos. Pero lo mas importante ya lo sabes: **nunca confíes en el input del usuario, y aplica defensa en profundidad**.
+
+Y recuerda: **la mejor forma de aprender es haciendo**. Copia estos códigos, ejecútalos, modifícalos, rómpelos, arréglalos. Prueba a atacarlos tú mismo (con los ataques que hemos visto) y comprueba que las defensas funcionan. Esa es la mejor manera de interiorizar los conceptos.
 
 
 ## Capítulo 28: Hosting Gratuitos
@@ -5148,6 +7509,7 @@ En el Capítulo 74: Dig veremos mucho mas a fondo esta herramienta y como se uti
 [Tabla de Contenidos](#tabla-de-contenidos)
 
 ----
+
 
 
 ## Capítulo 30: Introducción a Programación
